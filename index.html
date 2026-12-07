@@ -1,0 +1,1649 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Webapp do Serviço-Escola de Psicologia · CSCF UFCSPA (Protótipo)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --primary:#2F5148;
+  --primary-700:#213A33;
+  --secondary:#6F9286;
+  --accent:#A45B36;
+  --bg:#F5F3EA;
+  --surface:#FFFFFF;
+  --text:#2F2F2F;
+  --text-soft:#5B5B54;
+  --border:#E2DFD2;
+  --ok-bg:#EAF1EC;
+  --ok-text:#204A3B;
+  --warn-bg:#FBEFE6;
+  --warn-text:#7A3C1B;
+  --danger-bg:#FBEAE6;
+  --danger-text:#8A2F18;
+  --focus:#1C5E4E;
+  --radius:10px;
+  --radius-lg:16px;
+  --shadow:0 1px 2px rgba(30,30,25,.06), 0 2px 10px rgba(30,30,25,.05);
+  --nav-w:236px;
+}
+*,*::before,*::after{box-sizing:border-box}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+html,body{height:100%}
+body{
+  margin:0;font-family:'Inter',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);
+  -webkit-font-smoothing:antialiased;font-size:15px;line-height:1.5;
+}
+h1,h2,h3,h4{margin:0 0 4px;font-weight:700;letter-spacing:-.01em}
+p{margin:0 0 8px}
+button{font-family:inherit}
+a{color:var(--primary)}
+:focus-visible{outline:2.5px solid var(--focus);outline-offset:2px;border-radius:4px}
+.icon{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.icon-sm{width:14px;height:14px}
+.icon-lg{width:26px;height:26px}
+.visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+/* ---------- Layout shell ---------- */
+#app{min-height:100vh;display:flex;flex-direction:column}
+.topbar{
+  display:flex;align-items:center;gap:12px;padding:10px 16px;background:var(--primary);color:#fff;
+  position:sticky;top:0;z-index:40;box-shadow:var(--shadow);min-height:56px;
+}
+.topbar .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px;flex:1;min-width:0}
+.brand .mark{width:30px;height:30px;border-radius:8px;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.brand .names{min-width:0}
+.brand .names .l1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand .names .l2{font-weight:400;font-size:11.5px;opacity:.82;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.menu-btn{display:none;background:none;border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:8px;width:38px;height:38px;align-items:center;justify-content:center;cursor:pointer}
+.menu-btn:hover{background:rgba(255,255,255,.1)}
+.role-switch{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.12);border-radius:999px;padding:4px 6px 4px 12px;flex-shrink:0}
+.role-switch label{font-size:11px;opacity:.85;white-space:nowrap}
+.role-switch select{
+  background:#fff;color:var(--primary-700);border:none;border-radius:999px;padding:6px 10px;font-weight:600;font-size:13px;cursor:pointer;
+}
+.main-wrap{flex:1;display:flex;min-height:0}
+.sidenav{
+  width:var(--nav-w);flex-shrink:0;background:var(--surface);border-right:1px solid var(--border);padding:16px 10px;
+  display:flex;flex-direction:column;gap:2px;
+}
+.sidenav .profile-chip{
+  display:flex;align-items:center;gap:10px;background:var(--ok-bg);border-radius:var(--radius);padding:10px 12px;margin-bottom:14px;
+}
+.profile-chip .av{width:34px;height:34px;border-radius:50%;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0}
+.profile-chip .pname{font-size:12.5px;font-weight:700;color:var(--ok-text);line-height:1.25}
+.profile-chip .prole{font-size:11px;color:var(--text-soft)}
+.navitem{
+  display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--radius);color:var(--text);text-decoration:none;
+  font-size:13.5px;font-weight:600;cursor:pointer;border:none;background:none;width:100%;text-align:left;
+}
+.navitem:hover{background:var(--bg)}
+.navitem[aria-current="page"]{background:var(--primary);color:#fff}
+.navitem .icon{opacity:.85}
+.navitem[aria-current="page"] .icon{opacity:1}
+.nav-footer{margin-top:auto;padding-top:10px;border-top:1px solid var(--border);font-size:11px;color:var(--text-soft);line-height:1.4}
+.content{flex:1;min-width:0;padding:22px 26px 60px;max-width:1180px}
+.mobile-backdrop{display:none}
+
+/* ---------- Generic components ---------- */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:18px 20px;box-shadow:var(--shadow)}
+.card + .card{margin-top:16px}
+.page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+.page-head h1{font-size:21px}
+.page-head .sub{color:var(--text-soft);font-size:13.5px;margin:0}
+.btn{
+  display:inline-flex;align-items:center;gap:7px;padding:9px 16px;border-radius:999px;border:1.5px solid transparent;
+  font-weight:600;font-size:13.5px;cursor:pointer;background:var(--primary);color:#fff;transition:filter .12s;max-width:100%;
+}
+.btn:hover{filter:brightness(1.08)}
+.btn:active{filter:brightness(.96)}
+.btn[disabled]{opacity:.5;cursor:not-allowed;filter:none}
+.btn-secondary{background:var(--surface);color:var(--primary);border-color:var(--primary)}
+.btn-ghost{background:transparent;color:var(--primary);border-color:var(--border)}
+.btn-accent{background:var(--accent)}
+.btn-sm{padding:6px 12px;font-size:12.5px;border-radius:999px}
+.btn-icon{padding:8px;border-radius:8px}
+.grid{display:grid;gap:14px}
+.grid-4{grid-template-columns:repeat(4,1fr)}
+.grid-3{grid-template-columns:repeat(3,1fr)}
+.grid-2{grid-template-columns:repeat(2,1fr)}
+@media (max-width:980px){.grid-4{grid-template-columns:repeat(2,1fr)}.grid-3{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:560px){.grid-4,.grid-3,.grid-2{grid-template-columns:1fr}}
+
+.stat-card{display:flex;flex-direction:column;gap:6px;padding:16px;border-radius:var(--radius-lg);background:var(--surface);border:1px solid var(--border)}
+.stat-card.attn{border-color:var(--accent);background:var(--warn-bg)}
+.stat-card .stat-top{display:flex;align-items:center;justify-content:space-between;color:var(--text-soft);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.02em}
+.stat-card .stat-top .icon{color:var(--secondary)}
+.stat-card.attn .stat-top .icon{color:var(--accent)}
+.stat-num{font-size:30px;font-weight:800;color:var(--primary-700)}
+.stat-card.attn .stat-num{color:var(--accent)}
+.stat-note{font-size:12px;color:var(--text-soft)}
+.stat-action{margin-top:4px}
+
+.badge{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+.badge .icon{width:13px;height:13px}
+.badge-neutral{background:#EEEEE6;color:#555}
+.badge-wait{background:var(--warn-bg);color:var(--warn-text)}
+.badge-scheduled{background:var(--ok-bg);color:var(--ok-text)}
+.badge-progress{background:#E7EEEA;color:var(--primary-700)}
+.badge-done{background:#E7EEF0;color:#2B4A52}
+.badge-dropped{background:var(--danger-bg);color:var(--danger-text)}
+.badge-danger{background:var(--danger-bg);color:var(--danger-text)}
+.badge-locked{background:#ECECEC;color:#6b6b6b}
+
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:12.5px;font-weight:700;color:var(--text)}
+.field .hint{font-size:11.5px;color:var(--text-soft);font-weight:400}
+.field input[type=text],.field input[type=tel],.field input[type=email],.field input[type=date],.field input[type=time],.field input[type=number],.field select,.field textarea{
+  padding:9px 11px;border:1.5px solid var(--border);border-radius:8px;font-size:13.5px;font-family:inherit;background:#fff;color:var(--text);width:100%;
+}
+.field textarea{resize:vertical;min-height:84px;line-height:1.45}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--focus)}
+.field.has-error input,.field.has-error select,.field.has-error textarea{border-color:var(--accent);background:#FFFBF8}
+.field .err{display:none;align-items:center;gap:6px;color:var(--accent);font-size:12px;font-weight:600}
+.field.has-error .err{display:flex}
+.checkbox-row{display:flex;align-items:flex-start;gap:9px;font-size:13px}
+.checkbox-row input{margin-top:3px;width:16px;height:16px;accent-color:var(--primary);flex-shrink:0}
+.search-box{position:relative;flex:1;min-width:180px}
+.search-box .icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--text-soft)}
+.search-box input{padding-left:32px}
+
+table.dt{width:100%;border-collapse:collapse;font-size:13.5px}
+table.dt thead th{text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.03em;color:var(--text-soft);padding:0 10px 8px;border-bottom:1px solid var(--border)}
+table.dt tbody tr{border-bottom:1px solid var(--border)}
+table.dt tbody tr:last-child{border-bottom:none}
+table.dt tbody td{padding:12px 10px;vertical-align:middle}
+table.dt tbody tr:hover{background:var(--bg)}
+.row-link{background:none;border:none;font:inherit;color:var(--primary);font-weight:700;cursor:pointer;text-align:left;padding:0}
+.row-link:hover{text-decoration:underline}
+.muted{color:var(--text-soft)}
+.mono-contact{font-variant-numeric:tabular-nums}
+
+@media (max-width:700px){
+  table.dt thead{display:none}
+  table.dt, table.dt tbody, table.dt tr, table.dt td{display:block;width:100%}
+  table.dt tr{border:1px solid var(--border);border-radius:var(--radius);margin-bottom:10px;padding:10px 12px;background:#fff}
+  table.dt td{border:none;padding:6px 0;display:flex;justify-content:space-between;gap:10px;align-items:center}
+  table.dt td::before{content:attr(data-label);font-size:11px;font-weight:700;text-transform:uppercase;color:var(--text-soft);letter-spacing:.02em}
+  table.dt td.cell-actions{justify-content:flex-end}
+  table.dt td.cell-actions::before{content:""}
+}
+
+.empty-state{text-align:center;padding:30px 10px;color:var(--text-soft)}
+.empty-state .icon{width:34px;height:34px;color:var(--secondary);margin-bottom:8px}
+
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--border);margin-bottom:16px;flex-wrap:wrap}
+.tab-btn{background:none;border:none;padding:10px 14px;font-weight:700;font-size:13px;color:var(--text-soft);cursor:pointer;border-bottom:2.5px solid transparent;margin-bottom:-1px}
+.tab-btn[aria-selected="true"]{color:var(--primary-700);border-color:var(--primary)}
+
+.timeline{list-style:none;margin:0;padding:0;border-left:2px solid var(--border);margin-left:9px}
+.timeline li{position:relative;padding:0 0 20px 24px}
+.timeline li:last-child{padding-bottom:2px}
+.timeline li::before{content:"";position:absolute;left:-7px;top:2px;width:12px;height:12px;border-radius:50%;background:var(--secondary);border:2px solid #fff;box-shadow:0 0 0 1px var(--secondary)}
+.timeline li.t-contact::before{background:var(--primary)}
+.timeline li.t-transition::before{background:var(--accent)}
+.timeline .t-date{font-size:11.5px;color:var(--text-soft);font-weight:700}
+.timeline .t-title{font-weight:700;font-size:13.5px;margin:1px 0}
+.timeline .t-detail{font-size:12.5px;color:var(--text-soft)}
+.timeline .t-resp{font-size:11.5px;color:var(--secondary);font-weight:700;margin-top:2px}
+
+/* banners / alerts */
+.banner{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:var(--radius);font-size:13px;margin-bottom:14px}
+.banner .icon{margin-top:1px;flex-shrink:0}
+.banner-info{background:#EAF0EE;color:var(--primary-700)}
+.banner-warn{background:var(--warn-bg);color:var(--warn-text)}
+.banner-locked{background:#F1F1EC;color:#5a5a52;border:1px dashed #c9c7ba}
+.banner strong{display:block;margin-bottom:2px}
+
+/* lembrete card */
+.reminder-card{border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px;margin-bottom:14px;background:#fff}
+.reminder-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap;margin-bottom:10px}
+.reminder-head h3{font-size:15px}
+.reminder-meta{font-size:12.5px;color:var(--text-soft);display:flex;gap:14px;flex-wrap:wrap;margin-top:2px}
+.reminder-meta span{display:inline-flex;align-items:center;gap:4px}
+.msg-box{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:10px;margin:8px 0}
+.reminder-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+
+.toggle-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px dashed var(--border);border-radius:var(--radius);background:#FAFAF4}
+.switch{position:relative;display:inline-block;width:38px;height:22px;flex-shrink:0}
+.switch input{opacity:0;width:0;height:0}
+.switch .slider{position:absolute;inset:0;background:#d7d4c6;border-radius:999px;transition:.15s}
+.switch .slider::before{content:"";position:absolute;width:16px;height:16px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.15s}
+.switch input:disabled + .slider{opacity:.6;cursor:not-allowed}
+
+/* modal */
+.modal-backdrop{position:fixed;inset:0;background:rgba(30,30,25,.44);display:flex;align-items:center;justify-content:center;z-index:100;padding:16px}
+.modal{background:#fff;border-radius:var(--radius-lg);max-width:460px;width:100%;max-height:88vh;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+.modal-head{padding:18px 20px 0}
+.modal-head h2{font-size:17px}
+.modal-body{padding:10px 20px 4px}
+.modal-foot{padding:16px 20px 20px;display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.summary-list{list-style:none;margin:10px 0;padding:0;border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.summary-list li{display:flex;justify-content:space-between;gap:10px;padding:9px 12px;font-size:13px;border-bottom:1px solid var(--border)}
+.summary-list li:last-child{border-bottom:none}
+.summary-list li span:first-child{color:var(--text-soft);font-weight:600}
+.summary-list li span:last-child{font-weight:700;text-align:right}
+
+/* toasts */
+#toast-region{position:fixed;top:14px;right:14px;z-index:200;display:flex;flex-direction:column;gap:10px;max-width:340px}
+.toast{background:var(--primary-700);color:#fff;padding:12px 14px;border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.2);font-size:13px;display:flex;gap:10px;align-items:flex-start}
+.toast.error{background:var(--accent)}
+.toast .icon{margin-top:1px;flex-shrink:0}
+.toast button.undo{background:rgba(255,255,255,.18);border:none;color:#fff;font-weight:700;border-radius:999px;padding:4px 10px;font-size:11.5px;cursor:pointer;white-space:nowrap}
+.toast .t-close{background:none;border:none;color:#fff;opacity:.7;cursor:pointer;margin-left:auto}
+
+/* patient view (paciente profile) */
+.phone-mock{max-width:320px;margin:0 auto;border:10px solid #22221f;border-radius:34px;overflow:hidden;box-shadow:0 14px 30px rgba(0,0,0,.25)}
+.phone-screen{background:#fff;min-height:420px;padding:16px}
+.chat-bubble{background:var(--ok-bg);color:var(--ok-text);border-radius:14px;padding:12px 14px;font-size:13px;line-height:1.5;margin-bottom:10px}
+.chat-meta{font-size:10.5px;color:var(--text-soft);text-align:right;margin-top:4px}
+
+footer.doc-footer{margin-top:30px;font-size:11.5px;color:var(--text-soft);text-align:center}
+
+/* Help page */
+.changelog-table{width:100%;border-collapse:collapse;font-size:13px}
+.changelog-table th,.changelog-table td{border:1px solid var(--border);padding:10px;text-align:left;vertical-align:top}
+.changelog-table th{background:var(--bg);font-size:11.5px;text-transform:uppercase;color:var(--text-soft)}
+.checklist{list-style:none;margin:0;padding:0}
+.checklist li{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);font-size:13.5px}
+.checklist li:last-child{border:none}
+.checklist .icon{color:var(--primary);flex-shrink:0;margin-top:2px}
+
+/* Role-based lock note */
+.locked-field-note{font-size:11.5px;color:var(--text-soft);display:flex;gap:5px;align-items:center;margin-top:4px}
+
+/* Mobile nav drawer */
+@media (max-width:880px){
+  .menu-btn{display:inline-flex}
+  .role-switch label{display:none}
+  .sidenav{
+    position:fixed;top:0;left:0;height:100%;z-index:60;transform:translateX(-100%);transition:transform .18s ease;
+    box-shadow:0 0 0 2000px rgba(0,0,0,0);padding-top:68px;width:84vw;max-width:300px;
+  }
+  body.nav-open .sidenav{transform:translateX(0);box-shadow:0 0 30px rgba(0,0,0,.25)}
+  body.nav-open .mobile-backdrop{display:block;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:50}
+  .content{padding:16px 14px 50px}
+  .page-head h1{font-size:18px}
+}
+@media (min-width:881px){.menu-btn{display:none}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+<!-- Icon sprite: simple original linear icons -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11.5 12 4l8 7.5"/><path d="M6 10v9h12v-9"/><path d="M10 19v-5h4v5"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.3"/><circle cx="4.5" cy="12" r="1.3"/><circle cx="4.5" cy="18" r="1.3"/></symbol>
+<symbol id="i-user-plus" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.4"/><path d="M3.5 20c0-3.6 2.9-6 5.5-6s5.5 2.4 5.5 6"/><path d="M19 8v5M16.5 10.5h5"/></symbol>
+<symbol id="i-activity" viewBox="0 0 24 24"><path d="M3 12h4l2-7 4 14 2-7h6"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M12 4a5 5 0 0 0-5 5v3.2c0 .9-.35 1.75-1 2.4L5 16h14l-1-1.4c-.65-.65-1-1.5-1-2.4V9a5 5 0 0 0-5-5Z"/><path d="M10 19a2.2 2.2 0 0 0 4 0"/></symbol>
+<symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.3 9.3a2.7 2.7 0 1 1 3.8 2.5c-.9.45-1.1.9-1.1 1.9"/><circle cx="12" cy="17" r="0.4" fill="currentColor"/></symbol>
+<symbol id="i-dashboard" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7.5" height="7.5" rx="1.3"/><rect x="13" y="3.5" width="7.5" height="4.5" rx="1.3"/><rect x="13" y="10.5" width="7.5" height="10" rx="1.3"/><rect x="3.5" y="13.5" width="7.5" height="7" rx="1.3"/></symbol>
+<symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 4.5h3.3l1.4 4.3-2 1.7a11.5 11.5 0 0 0 5.8 5.8l1.7-2 4.3 1.4V19a1.7 1.7 0 0 1-1.9 1.7A15.8 15.8 0 0 1 3.3 6.4 1.7 1.7 0 0 1 5 4.5Z"/></symbol>
+<symbol id="i-mail" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="m4.5 6.5 7.5 6 7.5-6"/></symbol>
+<symbol id="i-message" viewBox="0 0 24 24"><path d="M4 5.5h16v10.5H9.5L5 20v-4H4Z"/></symbol>
+<symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12.3 2.6 2.6L16.3 9"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3.5 21.5 20h-19Z"/><path d="M12 9.5v4.3"/><circle cx="12" cy="16.8" r="0.4" fill="currentColor"/></symbol>
+<symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 8h13M14 4.5 17.5 8 14 11.5"/><path d="M20 16H7M10 12.5 6.5 16 10 19.5"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.3-4.3"/></symbol>
+<symbol id="i-pencil" viewBox="0 0 24 24"><path d="m4 20 .8-3.9L15.6 5.3a1.8 1.8 0 0 1 2.5 0l1.6 1.6a1.8 1.8 0 0 1 0 2.5L8.9 20.2 4 20Z"/><path d="m14 7.5 2.5 2.5"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="1.8"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></symbol>
+<symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="1.8"/><path d="M5.5 15.5H4.8A1.8 1.8 0 0 1 3 13.7V4.8A1.8 1.8 0 0 1 4.8 3h8.9a1.8 1.8 0 0 1 1.8 1.8v.7"/></symbol>
+<symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></symbol>
+<symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 5h16l-6 7.5V19l-4 2v-8.5Z"/></symbol>
+<symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 5H5.5A1.5 1.5 0 0 0 4 6.5v11A1.5 1.5 0 0 0 5.5 19H9"/><path d="M13 12h8m0 0-3-3m3 3-3 3"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="8" r="0.4" fill="currentColor"/></symbol>
+</svg>
+
+<script>
+(function(){
+"use strict";
+
+/* =========================================================================
+   DADOS E ESTADO
+   ========================================================================= */
+var TODAY = new Date(2026,11,6); // 06/12/2026 - data fixa de referência da demonstração
+
+function iso(d){ return d.toISOString().slice(0,10); }
+function d(y,m,day){ return iso(new Date(y,m-1,day)); }
+
+var STAFF = {
+  recepcao: {id:'recepcao', nome:'Paula Nunes', papel:'Recepção / Triagem'},
+  ana: {id:'ana', nome:'Ana Paula Fonseca', papel:'Estagiária de Psicologia'},
+  bruno: {id:'bruno', nome:'Bruno Esteves', papel:'Estagiário de Psicologia'},
+  preceptora: {id:'preceptora', nome:'Profa. Juliana Martins', papel:'Preceptora'}
+};
+
+var STATUS_META = {
+  aguardando: {label:'Aguardando', cls:'badge-wait', icon:'i-clock'},
+  agendado: {label:'Agendado', cls:'badge-scheduled', icon:'i-calendar'},
+  em_acompanhamento: {label:'Em acompanhamento', cls:'badge-progress', icon:'i-activity'},
+  concluido: {label:'Concluído', cls:'badge-done', icon:'i-check-circle'},
+  abandonado: {label:'Abandonado', cls:'badge-dropped', icon:'i-alert'}
+};
+var CANAL_META = {
+  telefone: {label:'Telefone institucional', icon:'i-phone'},
+  email: {label:'E-mail institucional', icon:'i-mail'},
+  sms: {label:'SMS institucional', icon:'i-message'},
+  whatsapp: {label:'WhatsApp (indisponível)', icon:'i-lock'},
+  nenhum: {label:'Sem canal registrado', icon:'i-alert'}
+};
+
+function seedData(){
+  return {
+    whatsappHabilitado:false,
+    pacientes:[
+      {
+        id:'p1', nome:'Rafael Augusto Lima',
+        telefone:'(51) 99876-5432', email:'rafael.lima@aluno.ufcspa.edu.br',
+        canalPreferido:'telefone', autorizado:true,
+        dataCadastro:d(2026,10,12), status:'agendado',
+        responsavelAtual:'ana', responsavelAnterior:null, dataTransicao:null,
+        sessao:{data:d(2026,12,9), horario:'14:00', duracao:'50', modalidade:'Presencial', local:'Sala 3 - CSCF'},
+        observacaoAdm:'Prefere horários após as 13h (grade da faculdade).',
+        contatos:[
+          {data:d(2026,11,18),hora:'09:10',responsavel:'Paula Nunes (Recepção)',canal:'telefone',status:'enviado',mensagem:'Mensagem de boas-vindas e orientação sobre a 1ª sessão.'}
+        ],
+        timeline:[
+          {tipo:'cadastro', data:d(2026,10,12), hora:'09:00', responsavel:'Paula Nunes (Recepção)', detalhe:'Cadastro realizado na triagem. Canal preferido: telefone institucional.'},
+          {tipo:'status', data:d(2026,10,12), hora:'09:02', responsavel:'Paula Nunes (Recepção)', detalhe:'Status definido como "Aguardando".'},
+          {tipo:'status', data:d(2026,11,15), hora:'10:30', responsavel:'Ana Paula Fonseca (Estagiária)', detalhe:'Status alterado de "Aguardando" para "Em acompanhamento".'},
+          {tipo:'contato', data:d(2026,11,18), hora:'09:10', responsavel:'Paula Nunes (Recepção)', detalhe:'Contato registrado pelo canal telefone institucional.'},
+          {tipo:'agendamento', data:d(2026,11,20), hora:'15:45', responsavel:'Ana Paula Fonseca (Estagiária)', detalhe:'Sessão agendada para 09/12/2026 às 14:00 (Presencial, Sala 3).'}
+        ]
+      },
+      {
+        id:'p2', nome:'Mariana Costa Bitencourt',
+        telefone:'(51) 98123-4477', email:'',
+        canalPreferido:'sms', autorizado:true,
+        dataCadastro:d(2026,10,25), status:'aguardando',
+        responsavelAtual:'bruno', responsavelAnterior:null, dataTransicao:null,
+        sessao:null,
+        observacaoAdm:'Triagem indicou prioridade por tempo de espera prolongado.',
+        contatos:[],
+        timeline:[
+          {tipo:'cadastro', data:d(2026,10,25), hora:'11:20', responsavel:'Paula Nunes (Recepção)', detalhe:'Cadastro realizado na triagem. Canal preferido: SMS institucional.'},
+          {tipo:'status', data:d(2026,10,25), hora:'11,21'.replace(',',':'), responsavel:'Paula Nunes (Recepção)', detalhe:'Status definido como "Aguardando".'}
+        ]
+      },
+      {
+        id:'p3', nome:'Carlos Eduardo Nogueira',
+        telefone:'', email:'',
+        canalPreferido:'nenhum', autorizado:false,
+        dataCadastro:d(2026,11,28), status:'aguardando',
+        responsavelAtual:null, responsavelAnterior:null, dataTransicao:null,
+        sessao:null,
+        observacaoAdm:'Paciente compareceu à triagem presencialmente; não informou contato no momento.',
+        contatos:[],
+        timeline:[
+          {tipo:'cadastro', data:d(2026,11,28), hora:'14:05', responsavel:'Paula Nunes (Recepção)', detalhe:'Cadastro realizado na triagem. Canal de contato pendente de regularização.'},
+          {tipo:'status', data:d(2026,11,28), hora:'14:06', responsavel:'Paula Nunes (Recepção)', detalhe:'Status definido como "Aguardando".'}
+        ]
+      },
+      {
+        id:'p4', nome:'Juliana Prates Almeida',
+        telefone:'(51) 99222-1010', email:'juliana.prates@email.com',
+        canalPreferido:'email', autorizado:true,
+        dataCadastro:d(2026,8,3), status:'concluido',
+        responsavelAtual:'ana', responsavelAnterior:'bruno', dataTransicao:d(2026,9,10),
+        sessao:{data:d(2026,11,25), horario:'10:00', duracao:'50', modalidade:'Presencial', local:'Sala 1 - CSCF'},
+        observacaoAdm:'Encerramento combinado com a paciente ao fim do semestre letivo.',
+        contatos:[
+          {data:d(2026,11,22),hora:'08:40',responsavel:'Ana Paula Fonseca (Estagiária)',canal:'email',status:'enviado',mensagem:'Confirmação da última sessão do acompanhamento.'}
+        ],
+        timeline:[
+          {tipo:'cadastro', data:d(2026,8,3), hora:'09:30', responsavel:'Paula Nunes (Recepção)', detalhe:'Cadastro realizado na triagem.'},
+          {tipo:'transicao', data:d(2026,9,10), hora:'16:00', responsavel:'Profa. Juliana Martins (Preceptora)', detalhe:'Transição de estagiário: Bruno Esteves → Ana Paula Fonseca.'},
+          {tipo:'agendamento', data:d(2026,11,10), hora:'09:00', responsavel:'Ana Paula Fonseca (Estagiária)', detalhe:'Sessão agendada para 25/11/2026 às 10:00.'},
+          {tipo:'contato', data:d(2026,11,22), hora:'08:40', responsavel:'Ana Paula Fonseca (Estagiária)', detalhe:'Contato registrado pelo canal e-mail institucional.'},
+          {tipo:'status', data:d(2026,11,25), hora:'11:00', responsavel:'Ana Paula Fonseca (Estagiária)', detalhe:'Status alterado para "Concluído".'}
+        ]
+      },
+      {
+        id:'p5', nome:'Pedro Henrique Souza Lima',
+        telefone:'(51) 98888-7766', email:'',
+        canalPreferido:'telefone', autorizado:true,
+        dataCadastro:d(2026,7,14), status:'abandonado',
+        responsavelAtual:'bruno', responsavelAnterior:null, dataTransicao:null,
+        sessao:null,
+        observacaoAdm:'Três tentativas de contato sem retorno após falta não justificada.',
+        contatos:[
+          {data:d(2026,9,2),hora:'10:00',responsavel:'Bruno Esteves (Estagiário)',canal:'telefone',status:'enviado',mensagem:'Tentativa de reagendamento após falta.'}
+        ],
+        timeline:[
+          {tipo:'cadastro', data:d(2026,7,14), hora:'09:00', responsavel:'Paula Nunes (Recepção)', detalhe:'Cadastro realizado na triagem.'},
+          {tipo:'contato', data:d(2026,9,2), hora:'10:00', responsavel:'Bruno Esteves (Estagiário)', detalhe:'Tentativa de contato pelo canal telefone institucional.'},
+          {tipo:'status', data:d(2026,9,20), hora:'09:00', responsavel:'Bruno Esteves (Estagiário)', detalhe:'Status alterado para "Abandonado" após ausência de retorno.'}
+        ]
+      },
+      {
+        id:'p6', nome:'Beatriz Fontoura Ramos',
+        telefone:'(51) 99345-2290', email:'bia.fontoura@email.com',
+        canalPreferido:'email', autorizado:true,
+        dataCadastro:d(2026,11,30), status:'em_acompanhamento',
+        responsavelAtual:'ana', responsavelAnterior:null, dataTransicao:null,
+        sessao:{data:d(2026,12,8), horario:'09:30', duracao:'50', modalidade:'Online', local:'Link institucional (enviado por e-mail)'},
+        observacaoAdm:'',
+        contatos:[],
+        timeline:[
+          {tipo:'cadastro', data:d(2026,11,30), hora:'13:15', responsavel:'Paula Nunes (Recepção)', detalhe:'Cadastro realizado na triagem.'},
+          {tipo:'status', data:d(2026,12,1), hora:'09:00', responsavel:'Ana Paula Fonseca (Estagiária)', detalhe:'Status alterado para "Em acompanhamento".'},
+          {tipo:'agendamento', data:d(2026,12,2), hora:'17:20', responsavel:'Ana Paula Fonseca (Estagiária)', detalhe:'Sessão agendada para 08/12/2026 às 09:30 (Online).'}
+        ]
+      }
+    ]
+  };
+}
+
+var STORE_KEY = 'cscf_psico_prototype_v1';
+var state = null;
+function loadState(){
+  try{
+    var raw = localStorage.getItem(STORE_KEY);
+    if(raw){ state = JSON.parse(raw); return; }
+  }catch(e){ /* localStorage indisponível: segue com dados de demonstração */ }
+  state = seedData();
+}
+function saveState(){
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }catch(e){ /* ignora falha de persistência */ }
+}
+function resetDemo(){
+  state = seedData();
+  saveState();
+  session.lastAction = null;
+  render();
+  toast('info', 'i-info', 'Dados de demonstração restaurados ao estado inicial.');
+}
+
+/* sessão de navegação (não persistida) */
+var session = {
+  role: 'recepcao',      // recepcao | ana | bruno | preceptora | paciente
+  route: '#dashboard',
+  navOpen: false,
+  lastAction: null,
+  filaFiltroStatus: '',
+  filaFiltroResp: '',
+  filaBusca: ''
+};
+
+/* =========================================================================
+   HELPERS GERAIS
+   ========================================================================= */
+function el(tag, attrs, children){
+  var e = document.createElement(tag);
+  attrs = attrs || {};
+  Object.keys(attrs).forEach(function(k){
+    if(k==='html'){ e.innerHTML = attrs[k]; }
+    else if(k.indexOf('on')===0){ e.addEventListener(k.slice(2), attrs[k]); }
+    else if(k==='class'){ e.className = attrs[k]; }
+    else { e.setAttribute(k, attrs[k]); }
+  });
+  (children||[]).forEach(function(c){
+    if(c==null) return;
+    if(typeof c==='string'){
+      if(c.indexOf('<svg')!==-1){
+        var tmp = document.createElement('span');
+        tmp.style.display = 'contents';
+        tmp.innerHTML = c;
+        e.appendChild(tmp);
+      } else {
+        e.appendChild(document.createTextNode(c));
+      }
+    } else {
+      e.appendChild(c);
+    }
+  });
+  return e;
+}
+function icon(name, extraClass){ return '<svg class="icon '+(extraClass||'')+'" aria-hidden="true"><use href="#'+name+'"/></svg>'; }
+function fmtDate(isoStr){
+  if(!isoStr) return '—';
+  var p = isoStr.split('-');
+  return p[2]+'/'+p[1]+'/'+p[0];
+}
+function diffDays(isoStr){
+  var dt = new Date(isoStr+'T00:00:00');
+  return Math.max(0, Math.round((TODAY - dt)/86400000));
+}
+function patientById(id){ return state.pacientes.filter(function(p){return p.id===id})[0]; }
+function staffName(id){ return id && STAFF[id] ? STAFF[id].nome+' ('+STAFF[id].papel.split(' / ')[0].replace('Recepção','Recepção')+')' : '—'; }
+function currentStaffLabel(){
+  if(session.role==='paciente') return 'Paciente (sem conta no sistema)';
+  var s = STAFF[session.role];
+  return s.nome+' · '+s.papel;
+}
+function initials(name){
+  var parts = name.trim().split(' ');
+  return (parts[0][0]+(parts[1]?parts[1][0]:'')).toUpperCase();
+}
+function escapeHtml(s){
+  return String(s==null?'':s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; });
+}
+
+/* Permissões por perfil */
+function can(action, patient){
+  var role = session.role;
+  switch(action){
+    case 'ver_dashboard': return role==='preceptora';
+    case 'ver_fila_completa': return role==='recepcao' || role==='preceptora';
+    case 'criar_cadastro': return role==='recepcao';
+    case 'editar_cadastro_admin': return role==='recepcao';
+    case 'editar_status': return role==='recepcao' || role==='ana' || role==='bruno' || role==='preceptora';
+    case 'registrar_transicao': return role==='ana' || role==='bruno' || role==='preceptora' || role==='recepcao';
+    case 'agendar_sessao': return role==='ana' || role==='bruno';
+    case 'preparar_lembrete': return role==='recepcao' || role==='ana' || role==='bruno';
+    case 'acessar_paciente':
+      if(role==='preceptora' || role==='recepcao') return true;
+      if(role==='ana' || role==='bruno') return patient && patient.responsavelAtual===role;
+      return false;
+    default: return false;
+  }
+}
+
+/* =========================================================================
+   TOASTS
+   ========================================================================= */
+function toast(type, iconName, text, opts){
+  opts = opts || {};
+  var region = document.getElementById('toast-region');
+  var t = document.createElement('div');
+  t.className = 'toast'+(type==='error'?' error':'');
+  t.setAttribute('role','status');
+  t.innerHTML = icon(iconName)+'<div style="flex:1">'+escapeHtml(text)+'</div>';
+  if(opts.undo){
+    var ub = el('button',{class:'undo', onclick:function(){ opts.undo(); region.removeChild(t); }},['Desfazer']);
+    t.appendChild(ub);
+  }
+  var closeBtn = el('button',{class:'t-close', 'aria-label':'Fechar aviso', onclick:function(){ if(t.parentNode) region.removeChild(t); }},[]);
+  closeBtn.innerHTML = icon('i-x','icon-sm');
+  t.appendChild(closeBtn);
+  region.appendChild(t);
+  setTimeout(function(){ if(t.parentNode) region.removeChild(t); }, 6000);
+}
+
+/* =========================================================================
+   MODAL
+   ========================================================================= */
+function openModal(opts){
+  var backdrop = el('div',{class:'modal-backdrop', role:'presentation', onclick:function(e){ if(e.target===backdrop) close(); }});
+  var modal = el('div',{class:'modal', role:'dialog', 'aria-modal':'true', 'aria-labelledby':'modal-title'});
+  var head = el('div',{class:'modal-head'},[el('h2',{id:'modal-title'},[opts.title])]);
+  var body = el('div',{class:'modal-body', html: opts.bodyHtml||''});
+  var foot = el('div',{class:'modal-foot'});
+  function close(){ document.removeEventListener('keydown', onKey); if(backdrop.parentNode) document.body.removeChild(backdrop); }
+  function onKey(e){ if(e.key==='Escape') close(); }
+  document.addEventListener('keydown', onKey);
+  (opts.buttons||[{label:'Fechar', cls:'btn-secondary', action:function(){close();}}]).forEach(function(b){
+    foot.appendChild(el('button',{class:'btn '+(b.cls||''), onclick:function(){ b.action(close); }},[b.label]));
+  });
+  modal.appendChild(head); modal.appendChild(body); modal.appendChild(foot);
+  backdrop.appendChild(modal);
+  document.body.appendChild(backdrop);
+  setTimeout(function(){ var f = modal.querySelector('input,select,textarea,button'); if(f) f.focus(); },10);
+  return {close: close, modalEl: modal};
+}
+
+/* =========================================================================
+   VALIDAÇÃO DE CADASTRO
+   ========================================================================= */
+function validatePhone(v){
+  return /^\(\d{2}\)\s?\d{4,5}-?\d{4}$/.test(v.trim());
+}
+function validateEmail(v){
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim());
+}
+
+/* =========================================================================
+   NAVEGAÇÃO
+   ========================================================================= */
+var NAV_ITEMS = [
+  {route:'#dashboard', label:'Dashboard', icon:'i-dashboard', show:function(){return can('ver_dashboard');}},
+  {route:'#fila', label:function(){return (session.role==='ana'||session.role==='bruno')?'Meus pacientes':'Fila';}, icon:'i-list', show:function(){return session.role!=='paciente';}},
+  {route:'#cadastro', label:'Cadastro', icon:'i-user-plus', show:function(){return session.role==='recepcao';}},
+  {route:'#lembretes', label:'Lembretes', icon:'i-bell', show:function(){return can('preparar_lembrete') || session.role==='preceptora';}},
+  {route:'#paciente-view', label:'Minhas mensagens', icon:'i-message', show:function(){return session.role==='paciente';}},
+  {route:'#ajuda', label:'Ajuda / Sobre', icon:'i-help', show:function(){return true;}}
+];
+
+function defaultRouteForRole(){
+  if(session.role==='preceptora') return '#dashboard';
+  if(session.role==='paciente') return '#paciente-view';
+  if(session.role==='recepcao') return '#fila';
+  return '#fila';
+}
+
+function go(route){
+  session.route = route;
+  session.navOpen = false;
+  document.body.classList.remove('nav-open');
+  render();
+  var c = document.querySelector('.content');
+  if(c) c.scrollTop = 0;
+  window.scrollTo(0,0);
+}
+
+/* =========================================================================
+   RENDERIZAÇÃO: SHELL
+   ========================================================================= */
+function render(){
+  var root = document.getElementById('app');
+  root.innerHTML = '';
+
+  var topbar = el('div',{class:'topbar'});
+  var menuBtn = el('button',{class:'menu-btn','aria-label':'Abrir menu de navegação', onclick:function(){ session.navOpen=!session.navOpen; document.body.classList.toggle('nav-open', session.navOpen); }});
+  menuBtn.innerHTML = icon('i-menu');
+  var brand = el('div',{class:'brand'});
+  var mark = el('div',{class:'mark'}); mark.innerHTML = icon('i-activity');
+  var names = el('div',{class:'names'},[
+    el('div',{class:'l1'},['CSCF UFCSPA · Serviço-Escola de Psicologia']),
+    el('div',{class:'l2'},['Protótipo acadêmico de IHC — dados fictícios'])
+  ]);
+  brand.appendChild(mark); brand.appendChild(names);
+
+  var roleSwitch = el('div',{class:'role-switch'});
+  roleSwitch.appendChild(el('label',{for:'role-select'},['Perfil atual']));
+  var sel = el('select',{id:'role-select', 'aria-label':'Alternar perfil de acesso simulado', onchange:function(e){
+    session.role = e.target.value;
+    session.route = defaultRouteForRole();
+    render();
+  }});
+  [
+    ['recepcao','Recepção / Triagem — Paula Nunes'],
+    ['ana','Estagiário(a) — Ana Paula Fonseca'],
+    ['bruno','Estagiário(a) — Bruno Esteves'],
+    ['preceptora','Preceptora — Profa. Juliana Martins'],
+    ['paciente','Paciente (visão externa)']
+  ].forEach(function(o){
+    var opt = el('option',{value:o[0]},[o[1]]);
+    if(o[0]===session.role) opt.selected = true;
+    sel.appendChild(opt);
+  });
+  roleSwitch.appendChild(sel);
+
+  topbar.appendChild(menuBtn);
+  topbar.appendChild(brand);
+  topbar.appendChild(roleSwitch);
+  root.appendChild(topbar);
+
+  var backdrop = el('div',{class:'mobile-backdrop', onclick:function(){ session.navOpen=false; document.body.classList.remove('nav-open'); }});
+  root.appendChild(backdrop);
+
+  var wrap = el('div',{class:'main-wrap'});
+  var nav = el('nav',{class:'sidenav','aria-label':'Navegação principal'});
+  var chip = el('div',{class:'profile-chip'});
+  var av = el('div',{class:'av'},[ session.role==='paciente' ? '?' : initials(STAFF[session.role].nome) ]);
+  var pinfo = el('div',{},[
+    el('div',{class:'pname'},[ session.role==='paciente' ? 'Visão do paciente' : STAFF[session.role].nome ]),
+    el('div',{class:'prole'},[ session.role==='paciente' ? 'Sem acesso ao sistema interno' : STAFF[session.role].papel ])
+  ]);
+  chip.appendChild(av); chip.appendChild(pinfo);
+  nav.appendChild(chip);
+
+  NAV_ITEMS.forEach(function(item){
+    if(!item.show()) return;
+    var label = typeof item.label==='function' ? item.label() : item.label;
+    var btn = el('button',{class:'navitem', onclick:function(){ go(item.route); }},[]);
+    if(session.route===item.route) btn.setAttribute('aria-current','page');
+    btn.innerHTML = icon(item.icon)+'<span>'+escapeHtml(label)+'</span>';
+    nav.appendChild(btn);
+  });
+  nav.appendChild(el('div',{class:'nav-footer'},['Ambiente de demonstração — nenhum dado real de paciente é utilizado. Comunicação institucional: telefone, e-mail ou SMS.']));
+  wrap.appendChild(nav);
+
+  var content = el('main',{class:'content', id:'main-content'});
+  renderRoute(content);
+  wrap.appendChild(content);
+
+  root.appendChild(wrap);
+}
+
+function renderRoute(content){
+  var route = session.route;
+  if(route==='#dashboard' && can('ver_dashboard')) return viewDashboard(content);
+  if(route==='#fila' && session.role!=='paciente') return viewFila(content);
+  if(route==='#cadastro' && session.role==='recepcao') return viewCadastro(content);
+  if(route==='#lembretes' && (can('preparar_lembrete')||session.role==='preceptora')) return viewLembretes(content);
+  if(route.indexOf('#acompanhamento/')===0) return viewAcompanhamento(content, route.split('/')[1]);
+  if(route==='#paciente-view') return viewPaciente(content);
+  if(route==='#ajuda') return viewAjuda(content);
+  // fallback
+  session.route = defaultRouteForRole();
+  return renderRoute(content);
+}
+
+/* =========================================================================
+   VIEW: DASHBOARD (Preceptora)
+   ========================================================================= */
+function viewDashboard(content){
+  var ps = state.pacientes;
+  var aguardando = ps.filter(function(p){return p.status==='aguardando';});
+  var agendados = ps.filter(function(p){return p.status==='agendado';});
+  var emAcompanhamento = ps.filter(function(p){return p.status==='em_acompanhamento';});
+  var esperaLonga = aguardando.filter(function(p){ return diffDays(p.dataCadastro) > 30; });
+  var contatosPendentes = ps.filter(function(p){
+    if(p.status==='concluido'||p.status==='abandonado') return false;
+    if(!p.autorizado || p.canalPreferido==='nenhum') return true;
+    return p.sessao && diasAteSessao(p.sessao)<=5 && !temContatoRecente(p);
+  });
+
+  content.appendChild(el('div',{class:'page-head'},[
+    el('div',{},[ el('h1',{},['Dashboard do preceptor']), el('p',{class:'sub'},['Visão geral da fila do Serviço-Escola — dados internos, não visíveis ao paciente.']) ])
+  ]));
+
+  var stats = el('div',{class:'grid grid-4'});
+  stats.appendChild(statCard('Fila ativa', ps.filter(function(p){return p.status!=='concluido'&&p.status!=='abandonado';}).length, 'Pacientes aguardando, agendados ou em acompanhamento', 'i-list', false));
+  stats.appendChild(statCard('Aguardando triagem→1ª sessão', aguardando.length, 'Ainda sem sessão agendada', 'i-clock', false));
+  stats.appendChild(statCard('Espera acima de 30 dias', esperaLonga.length, 'Prioridade de contato, conforme pesquisa da Etapa 2', 'i-alert', esperaLonga.length>0));
+  stats.appendChild(statCard('Contatos pendentes', contatosPendentes.length, 'Sem canal autorizado ou lembrete ainda não enviado', 'i-bell', contatosPendentes.length>0));
+  content.appendChild(stats);
+
+  var banner = el('div',{class:'banner banner-info'});
+  banner.innerHTML = icon('i-info')+'<div><strong>Comunicação com pacientes</strong>O sistema não depende do WhatsApp: a equipe prepara a mensagem e registra o contato pelo canal institucional autorizado (telefone, e-mail ou SMS). Veja o módulo <a href="#lembretes" onclick="event.preventDefault();window.__go(\'#lembretes\')">Lembretes e comunicação</a>.</div>';
+  content.appendChild(banner);
+
+  if(esperaLonga.length || contatosPendentes.length){
+    var attnCard = el('div',{class:'card'});
+    attnCard.appendChild(el('h2',{style:'font-size:16px'},['Casos que exigem atenção']));
+    var tbl = buildTable(
+      ['Paciente','Situação','Espera','Responsável',''],
+      (esperaLonga.concat(contatosPendentes.filter(function(p){return esperaLonga.indexOf(p)===-1;}))).map(function(p){
+        return [
+          p.nome,
+          statusBadge(p.status),
+          diffDays(p.dataCadastro)+' dias',
+          p.responsavelAtual?STAFF[p.responsavelAtual].nome:'Não atribuído',
+          linkBtn('Ver detalhe', function(){ go('#acompanhamento/'+p.id); })
+        ];
+      })
+    );
+    attnCard.appendChild(tbl);
+    content.appendChild(attnCard);
+  }
+
+  var filtersCard = el('div',{class:'card'});
+  filtersCard.appendChild(el('h2',{style:'font-size:16px'},['Fila geral — filtros rápidos']));
+  var tb = el('div',{class:'toolbar'});
+  tb.appendChild(selectFilter('Status', Object.keys(STATUS_META).map(function(k){return [k, STATUS_META[k].label];}), session.filaFiltroStatus, function(v){ session.filaFiltroStatus=v; go('#fila'); }));
+  tb.appendChild(selectFilter('Responsável', [['ana','Ana Paula Fonseca'],['bruno','Bruno Esteves']], session.filaFiltroResp, function(v){ session.filaFiltroResp=v; go('#fila'); }));
+  filtersCard.appendChild(tb);
+  filtersCard.appendChild(el('p',{class:'muted',style:'font-size:12.5px;margin-top:6px'},['Use estes filtros e abra a tela "Fila" para o acompanhamento completo, com busca e ações.']));
+  filtersCard.appendChild(el('button',{class:'btn btn-secondary', onclick:function(){ go('#fila'); }},['Abrir fila completa '+icon('i-arrow-right','icon-sm')]).__setHtmlArrow());
+  content.appendChild(filtersCard);
+}
+// pequeno utilitário para permitir ícone dentro de texto de botão criado via el()
+HTMLElement.prototype.__setHtmlArrow = function(){ return this; };
+
+function diasAteSessao(sessao){
+  if(!sessao) return 9999;
+  var dt = new Date(sessao.data+'T00:00:00');
+  return Math.round((dt-TODAY)/86400000);
+}
+
+function statCard(label, num, note, iconName, attn){
+  var c = el('div',{class:'stat-card'+(attn?' attn':'')});
+  var top = el('div',{class:'stat-top'},[el('span',{},[label])]);
+  var ic = document.createElement('span'); ic.innerHTML = icon(iconName);
+  top.appendChild(ic);
+  c.appendChild(top);
+  c.appendChild(el('div',{class:'stat-num'},[String(num)]));
+  c.appendChild(el('div',{class:'stat-note'},[note]));
+  return c;
+}
+function statusBadge(status){
+  var meta = STATUS_META[status];
+  var span = el('span',{class:'badge '+meta.cls});
+  span.innerHTML = icon(meta.icon)+'<span>'+meta.label+'</span>';
+  return span;
+}
+function canalBadge(patient){
+  if(!patient.autorizado || patient.canalPreferido==='nenhum'){
+    var s = el('span',{class:'badge badge-danger'});
+    s.innerHTML = icon('i-alert')+'<span>Sem canal válido</span>';
+    return s;
+  }
+  var meta = CANAL_META[patient.canalPreferido];
+  var s2 = el('span',{class:'badge badge-neutral'});
+  s2.innerHTML = icon(meta.icon)+'<span>'+meta.label+'</span>';
+  return s2;
+}
+function linkBtn(label, onclick){
+  var b = el('button',{class:'row-link', onclick:onclick},[label]);
+  return b;
+}
+function buildTable(headers, rows){
+  var table = el('table',{class:'dt'});
+  var thead = el('thead',{},[el('tr',{},headers.map(function(h){return el('th',{},[h]);}))]);
+  table.appendChild(thead);
+  var tbody = el('tbody');
+  rows.forEach(function(r){
+    var tr = el('tr');
+    r.forEach(function(cellContent, idx){
+      var td = el('td',{'data-label':headers[idx]});
+      if(idx===headers.length-1) td.classList.add('cell-actions');
+      if(cellContent instanceof Node) td.appendChild(cellContent); else td.textContent = cellContent;
+      tr.appendChild(td);
+    });
+    tbody.appendChild(tr);
+  });
+  table.appendChild(tbody);
+  if(!rows.length){
+    var empty = el('div',{class:'empty-state'});
+    empty.innerHTML = icon('i-search','icon-lg')+'<p>Nenhum registro encontrado com os filtros atuais.</p>';
+    var wrapper = el('div');
+    wrapper.appendChild(empty);
+    return wrapper;
+  }
+  return table;
+}
+function selectFilter(label, options, value, onchange){
+  var field = el('div',{class:'field',style:'min-width:170px'});
+  field.appendChild(el('label',{},[label]));
+  var sel = el('select',{onchange:function(e){ onchange(e.target.value); }});
+  sel.appendChild(el('option',{value:''},['Todos']));
+  options.forEach(function(o){
+    var opt = el('option',{value:o[0]},[o[1]]);
+    if(o[0]===value) opt.selected = true;
+    sel.appendChild(opt);
+  });
+  field.appendChild(sel);
+  return field;
+}
+
+/* =========================================================================
+   VIEW: FILA
+   ========================================================================= */
+function viewFila(content){
+  var isStagiario = (session.role==='ana'||session.role==='bruno');
+  var title = isStagiario ? 'Meus pacientes' : 'Fila interna';
+  var sub = isStagiario ? 'Pacientes atualmente sob sua responsabilidade. A fila completa é visível à recepção e à preceptoria.' : 'Informação de uso exclusivo da equipe — o paciente não visualiza esta tela nem sua posição na fila.';
+
+  content.appendChild(el('div',{class:'page-head'},[
+    el('div',{},[el('h1',{},[title]), el('p',{class:'sub'},[sub])]),
+    can('criar_cadastro') ? el('button',{class:'btn', onclick:function(){ go('#cadastro'); }},[icon('i-user-plus','icon-sm')+' Novo cadastro']).__html() : null
+  ]));
+
+  var card = el('div',{class:'card'});
+  var tb = el('div',{class:'toolbar'});
+  var searchBox = el('div',{class:'search-box'});
+  searchBox.innerHTML = icon('i-search');
+  var input = el('input',{type:'text', placeholder:'Buscar por nome...', 'aria-label':'Buscar paciente por nome', value:session.filaBusca, oninput:function(e){ session.filaFiltroLive=e.target.value; filterRows(); }});
+  searchBox.appendChild(input);
+  tb.appendChild(searchBox);
+  if(!isStagiario){
+    tb.appendChild(selectFilter('Status', Object.keys(STATUS_META).map(function(k){return [k, STATUS_META[k].label];}), session.filaFiltroStatus, function(v){ session.filaFiltroStatus=v; render(); }));
+    tb.appendChild(selectFilter('Responsável', [['ana','Ana Paula Fonseca'],['bruno','Bruno Esteves']], session.filaFiltroResp, function(v){ session.filaFiltroResp=v; render(); }));
+  }
+  card.appendChild(tb);
+
+  var tableHolder = el('div');
+  card.appendChild(tableHolder);
+  content.appendChild(card);
+
+  function filterRows(){
+    var q = (session.filaFiltroLive||'').toLowerCase();
+    var list = state.pacientes.filter(function(p){
+      if(isStagiario && p.responsavelAtual!==session.role) return false;
+      if(session.filaFiltroStatus && p.status!==session.filaFiltroStatus) return false;
+      if(session.filaFiltroResp && p.responsavelAtual!==session.filaFiltroResp) return false;
+      if(q && p.nome.toLowerCase().indexOf(q)===-1) return false;
+      return true;
+    }).sort(function(a,b){ return diffDays(b.dataCadastro)-diffDays(a.dataCadastro); });
+
+    tableHolder.innerHTML = '';
+    tableHolder.appendChild(buildTable(
+      ['Paciente','Situação','Espera','Canal','Responsável',''],
+      list.map(function(p){
+        return [
+          (function(){ var b=linkBtn(p.nome,function(){go('#acompanhamento/'+p.id);}); return b; })(),
+          statusBadge(p.status),
+          (p.status==='aguardando' ? diffDays(p.dataCadastro)+' dias' : '—'),
+          canalBadge(p),
+          p.responsavelAtual ? STAFF[p.responsavelAtual].nome : el('span',{class:'muted'},['Não atribuído']),
+          linkBtn('Ver detalhe', function(){ go('#acompanhamento/'+p.id); })
+        ];
+      })
+    ));
+  }
+  filterRows();
+}
+// helper para permitir ícone+texto em botões criados via el() sem HTML cru
+HTMLElement.prototype.__html = function(){ return this; };
+
+/* =========================================================================
+   VIEW: CADASTRO
+   ========================================================================= */
+function viewCadastro(content){
+  content.appendChild(el('div',{class:'page-head'},[
+    el('div',{},[el('h1',{},['Cadastro e triagem']), el('p',{class:'sub'},['Registre os dados mínimos do paciente, o canal de contato preferido e a autorização de contato.'])])
+  ]));
+
+  var card = el('div',{class:'card'});
+  var form = el('form',{novalidate:'novalidate'});
+
+  var fNome = fieldInput('text','nome-f','Nome completo','Ex.: Maria da Silva Pereira');
+  var fTel = fieldInput('tel','tel-f','Telefone de contato','Ex.: (51) 99999-8888', 'Formato esperado: (DDD) 9XXXX-XXXX.');
+  var fEmail = fieldInput('email','email-f','E-mail (opcional)','nome@email.com');
+
+  var canalField = el('div',{class:'field'});
+  canalField.appendChild(el('label',{for:'canal-f'},['Canal preferido de contato']));
+  var canalSel = el('select',{id:'canal-f'});
+  [['telefone','Telefone institucional'],['email','E-mail institucional'],['sms','SMS institucional']].forEach(function(o){
+    canalSel.appendChild(el('option',{value:o[0]},[o[1]]));
+  });
+  var waOpt = el('option',{value:'whatsapp', disabled:'disabled'},['WhatsApp — indisponível (depende de autorização institucional)']);
+  canalSel.appendChild(waOpt);
+  canalField.appendChild(canalSel);
+  canalField.appendChild(el('div',{class:'hint'},['O WhatsApp não é canal institucional de contato com pacientes nesta versão; fica reservado como possibilidade futura.']));
+
+  var autField = el('div',{class:'field'});
+  var checkboxRow = el('label',{class:'checkbox-row', for:'aut-f'});
+  var autCheck = el('input',{type:'checkbox', id:'aut-f'});
+  checkboxRow.appendChild(autCheck);
+  checkboxRow.appendChild(document.createTextNode('O paciente autorizou o contato pelo canal selecionado acima.'));
+  autField.appendChild(checkboxRow);
+  var autErr = el('div',{class:'err', style:'display:flex;margin-top:4px'});
+  autErr.innerHTML = icon('i-alert','icon-sm')+'<span>É necessário confirmar a autorização para habilitar o envio de lembretes. Você ainda pode salvar sem autorização, mas o contato ficará bloqueado até a regularização.</span>';
+  autErr.style.display='none';
+  autField.appendChild(autErr);
+
+  var obsField = el('div',{class:'field'});
+  obsField.appendChild(el('label',{for:'obs-f'},['Observação administrativa (opcional)']));
+  var obsArea = el('textarea',{id:'obs-f', placeholder:'Somente informações administrativas. Não inclua dados clínicos ou motivo do atendimento.'});
+  obsField.appendChild(obsArea);
+  obsField.appendChild(el('div',{class:'hint'},['Este campo não substitui prontuário clínico e não deve conter informações sensíveis de saúde.']));
+
+  var row1 = el('div',{class:'grid grid-2'},[fNome, fTel]);
+  var row2 = el('div',{class:'grid grid-2'},[fEmail, canalField]);
+
+  form.appendChild(row1);
+  form.appendChild(row2);
+  form.appendChild(autField);
+  form.appendChild(obsField);
+
+  var actions = el('div',{style:'display:flex;gap:10px;margin-top:16px;flex-wrap:wrap'});
+  var submitBtn = el('button',{type:'submit', class:'btn'},[]);
+  submitBtn.innerHTML = icon('i-check-circle','icon-sm')+' Salvar cadastro';
+  actions.appendChild(submitBtn);
+  form.appendChild(actions);
+
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    var valid = true;
+    var nomeInput = fNome.querySelector('input');
+    var telInput = fTel.querySelector('input');
+    var emailInput = fEmail.querySelector('input');
+
+    clearFieldError(fNome); clearFieldError(fTel); clearFieldError(fEmail);
+    if(!nomeInput.value.trim()){
+      setFieldError(fNome, 'Informe o nome completo do paciente.'); valid=false;
+    }
+    if(!telInput.value.trim() && !emailInput.value.trim()){
+      setFieldError(fTel, 'Informe ao menos um contato (telefone ou e-mail).'); valid=false;
+    } else if(telInput.value.trim() && !validatePhone(telInput.value)){
+      setFieldError(fTel, 'Telefone incompleto: use o formato (DDD) 9XXXX-XXXX, com DDD e 8 ou 9 dígitos.'); valid=false;
+    }
+    if(emailInput.value.trim() && !validateEmail(emailInput.value)){
+      setFieldError(fEmail, 'E-mail inválido: verifique se o formato é nome@dominio.com.'); valid=false;
+    }
+    if(canalSel.value==='email' && !emailInput.value.trim()){
+      setFieldError(fEmail, 'O canal selecionado é e-mail: informe um e-mail válido.'); valid=false;
+    }
+    if((canalSel.value==='telefone'||canalSel.value==='sms') && !telInput.value.trim()){
+      setFieldError(fTel, 'O canal selecionado exige telefone: informe um telefone válido.'); valid=false;
+    }
+    if(!valid){
+      var firstErr = form.querySelector('.field.has-error input, .field.has-error select');
+      if(firstErr) firstErr.focus();
+      return;
+    }
+
+    var novoId = 'p'+(Date.now());
+    var novo = {
+      id:novoId, nome:nomeInput.value.trim(),
+      telefone:telInput.value.trim(), email:emailInput.value.trim(),
+      canalPreferido: canalSel.value, autorizado: autCheck.checked,
+      dataCadastro: iso(TODAY), status:'aguardando',
+      responsavelAtual:null, responsavelAnterior:null, dataTransicao:null,
+      sessao:null, observacaoAdm: obsArea.value.trim(),
+      contatos:[],
+      timeline:[
+        {tipo:'cadastro', data:iso(TODAY), hora: nowHM(), responsavel: staffName('recepcao'), detalhe:'Cadastro realizado na triagem. Canal preferido: '+CANAL_META[canalSel.value].label+ (autCheck.checked?' (autorizado).':' (autorização pendente).')},
+        {tipo:'status', data:iso(TODAY), hora: nowHM(), responsavel: staffName('recepcao'), detalhe:'Status definido como "Aguardando".'}
+      ]
+    };
+    state.pacientes.unshift(novo);
+    saveState();
+    toast('success','i-check-circle','Paciente "'+novo.nome+'" cadastrado com sucesso.');
+    go('#acompanhamento/'+novoId);
+  });
+
+  card.appendChild(form);
+  content.appendChild(card);
+
+  var listCard = el('div',{class:'card'});
+  listCard.appendChild(el('h2',{style:'font-size:16px'},['Cadastros recentes']));
+  listCard.appendChild(buildTable(
+    ['Paciente','Data de cadastro','Canal','Autorização',''],
+    state.pacientes.slice(0,6).map(function(p){
+      return [
+        p.nome, fmtDate(p.dataCadastro), canalBadge(p),
+        p.autorizado ? el('span',{class:'badge badge-scheduled'},[]).__withIcon('i-check-circle','Autorizado') : el('span',{class:'badge badge-danger'},[]).__withIcon('i-alert','Pendente'),
+        linkBtn('Ver / editar', function(){ go('#acompanhamento/'+p.id); })
+      ];
+    })
+  ));
+  content.appendChild(listCard);
+}
+HTMLElement.prototype.__withIcon = function(iconName, text){ this.innerHTML = icon(iconName)+'<span>'+text+'</span>'; return this; };
+
+function nowHM(){ return '09:00'; } // horário simulado de referência para novas ações na demonstração
+
+function fieldInput(type,id,label,placeholder,hint){
+  var f = el('div',{class:'field'});
+  f.appendChild(el('label',{for:id},[label]));
+  f.appendChild(el('input',{type:type,id:id,placeholder:placeholder||''}));
+  if(hint) f.appendChild(el('div',{class:'hint'},[hint]));
+  var err = el('div',{class:'err'});
+  err.innerHTML = icon('i-alert','icon-sm')+'<span></span>';
+  f.appendChild(err);
+  return f;
+}
+function setFieldError(field, msg){
+  field.classList.add('has-error');
+  field.querySelector('.err span').textContent = msg;
+}
+function clearFieldError(field){ field.classList.remove('has-error'); }
+
+/* =========================================================================
+   VIEW: ACOMPANHAMENTO (detalhe do paciente)
+   ========================================================================= */
+var acompTab = 'dados';
+function viewAcompanhamento(content, id){
+  var p = patientById(id);
+  if(!p){
+    content.appendChild(el('div',{class:'empty-state'},['Paciente não encontrado.']));
+    return;
+  }
+  if(!can('acessar_paciente', p)){
+    content.appendChild(el('div',{class:'banner banner-warn'},[]));
+    content.lastChild.innerHTML = icon('i-lock')+'<div><strong>Acesso restrito</strong>Este paciente não está sob sua responsabilidade. Alternar o perfil para Recepção ou Preceptoria permite visualizar todos os registros.</div>';
+    return;
+  }
+
+  content.appendChild(el('div',{class:'page-head'},[
+    el('div',{},[
+      el('h1',{},[p.nome]),
+      el('p',{class:'sub'},['Cadastrado em '+fmtDate(p.dataCadastro)+' · Responsável atual: '+(p.responsavelAtual?STAFF[p.responsavelAtual].nome:'Não atribuído')])
+    ]),
+    el('div',{},[statusBadge(p.status)])
+  ]));
+
+  var warn = (!p.autorizado || p.canalPreferido==='nenhum');
+  if(warn){
+    var b = el('div',{class:'banner banner-warn'});
+    b.innerHTML = icon('i-alert')+'<div><strong>Canal de contato pendente de regularização</strong>Não é possível registrar contato ou enviar lembretes até que um canal válido e a autorização sejam cadastrados.</div>';
+    content.appendChild(b);
+  }
+
+  var tabs = el('div',{class:'tabs', role:'tablist'});
+  [['dados','Dados e situação'],['timeline','Linha do tempo']].forEach(function(t){
+    var btn = el('button',{class:'tab-btn', role:'tab', 'aria-selected': String(acompTab===t[0]), onclick:function(){ acompTab=t[0]; render(); }},[t[1]]);
+    tabs.appendChild(btn);
+  });
+  content.appendChild(tabs);
+
+  if(acompTab==='dados') renderAcompDados(content, p);
+  else renderAcompTimeline(content, p);
+}
+
+function renderAcompDados(content, p){
+  var grid = el('div',{class:'grid grid-2'});
+
+  var adminCard = el('div',{class:'card'});
+  adminCard.appendChild(el('h2',{style:'font-size:15px'},['Dados administrativos essenciais']));
+  var sl = el('ul',{class:'summary-list'});
+  function row(k,v){ var li=el('li'); li.appendChild(el('span',{},[k])); var vs=el('span'); if(v instanceof Node) vs.appendChild(v); else vs.textContent=v; li.appendChild(vs); sl.appendChild(li); }
+  row('Telefone', p.telefone||'—');
+  row('E-mail', p.email||'—');
+  row('Canal preferido', canalBadge(p));
+  row('Autorização de contato', p.autorizado?'Concedida':'Pendente');
+  row('Situação atual', statusBadge(p.status));
+  row('Responsável atual', p.responsavelAtual?STAFF[p.responsavelAtual].nome:'Não atribuído');
+  if(p.responsavelAnterior) row('Responsável anterior', STAFF[p.responsavelAnterior].nome+' (até '+fmtDate(p.dataTransicao)+')');
+  if(p.observacaoAdm) row('Observação administrativa', p.observacaoAdm);
+  adminCard.appendChild(sl);
+  if(can('editar_cadastro_admin')){
+    adminCard.appendChild(el('button',{class:'btn btn-secondary btn-sm', style:'margin-top:10px', onclick:function(){ openEditCadastro(p); }},[icon('i-pencil','icon-sm')+' Editar dados administrativos']).__html());
+  }
+  grid.appendChild(adminCard);
+
+  var sessaoCard = el('div',{class:'card'});
+  sessaoCard.appendChild(el('h2',{style:'font-size:15px'},['Agendamento']));
+  if(p.sessao){
+    var sl2 = el('ul',{class:'summary-list'});
+    function row2(k,v){ var li=el('li'); li.appendChild(el('span',{},[k])); li.appendChild(el('span',{},[v])); sl2.appendChild(li); }
+    row2('Data', fmtDate(p.sessao.data));
+    row2('Horário', p.sessao.horario);
+    row2('Duração', p.sessao.duracao+' min');
+    row2('Modalidade', p.sessao.modalidade);
+    row2('Local', p.sessao.local);
+    sessaoCard.appendChild(sl2);
+  } else {
+    var es = el('div',{class:'empty-state'}); es.innerHTML = icon('i-calendar','icon-lg')+'<p>Nenhuma sessão agendada.</p>';
+    sessaoCard.appendChild(es);
+  }
+  if(can('agendar_sessao')){
+    sessaoCard.appendChild(el('button',{class:'btn btn-sm', onclick:function(){ openAgendamento(p); }},[icon('i-calendar','icon-sm')+' '+(p.sessao?'Editar agendamento':'Agendar sessão')]).__html());
+  }
+  grid.appendChild(sessaoCard);
+
+  content.appendChild(grid);
+
+  var actionsCard = el('div',{class:'card'});
+  actionsCard.appendChild(el('h2',{style:'font-size:15px'},['Ações']));
+  var ab = el('div',{style:'display:flex;gap:10px;flex-wrap:wrap'});
+  if(can('editar_status')) ab.appendChild(el('button',{class:'btn btn-secondary', onclick:function(){ openAtualizarStatus(p); }},[icon('i-activity','icon-sm')+' Atualizar status']).__html());
+  if(can('registrar_transicao')) ab.appendChild(el('button',{class:'btn btn-secondary', onclick:function(){ openTransicao(p); }},[icon('i-swap','icon-sm')+' Registrar transição de estagiário']).__html());
+  if(can('preparar_lembrete')) ab.appendChild(el('button',{class:'btn btn-secondary', onclick:function(){ session.lembretesFoco=p.id; go('#lembretes'); }},[icon('i-bell','icon-sm')+' Preparar lembrete']).__html());
+  actionsCard.appendChild(ab);
+  content.appendChild(actionsCard);
+}
+
+function renderAcompTimeline(content, p){
+  var card = el('div',{class:'card'});
+  card.appendChild(el('h2',{style:'font-size:15px'},['Linha do tempo']));
+  card.appendChild(el('p',{class:'muted', style:'font-size:12.5px'},['Cadastro, triagem, encaminhamento, agendamento, atualizações de status, trocas de estagiário e registros de contato, em ordem cronológica.']));
+  var ul = el('ul',{class:'timeline'});
+  var items = p.timeline.slice().sort(function(a,b){ return (a.data+a.hora).localeCompare(b.data+b.hora); });
+  var TIPO_LABEL = {cadastro:'Cadastro',status:'Atualização de status',transicao:'Troca de estagiário',agendamento:'Agendamento',contato:'Registro de contato',outro:'Alteração administrativa'};
+  items.forEach(function(ev){
+    var li = el('li',{class: ev.tipo==='contato'?'t-contact':(ev.tipo==='transicao'?'t-transition':'')});
+    li.appendChild(el('div',{class:'t-date'},[fmtDate(ev.data)+' às '+ev.hora]));
+    li.appendChild(el('div',{class:'t-title'},[TIPO_LABEL[ev.tipo]||'Evento']));
+    li.appendChild(el('div',{class:'t-detail'},[ev.detalhe]));
+    li.appendChild(el('div',{class:'t-resp'},['Responsável: '+ev.responsavel]));
+    ul.appendChild(li);
+  });
+  card.appendChild(ul);
+  content.appendChild(card);
+}
+
+/* ---- Modais de ação: editar cadastro, status, transição, agendamento ---- */
+function openEditCadastro(p){
+  var bodyHtml =
+    '<div class="field"><label>Telefone</label><input id="m-tel" type="tel" value="'+escapeHtml(p.telefone)+'"></div>'+
+    '<div class="field" style="margin-top:10px"><label>E-mail</label><input id="m-email" type="email" value="'+escapeHtml(p.email)+'"></div>'+
+    '<div class="field" style="margin-top:10px"><label>Canal preferido</label><select id="m-canal">'+
+      ['telefone','email','sms'].map(function(c){ return '<option value="'+c+'" '+(p.canalPreferido===c?'selected':'')+'>'+CANAL_META[c].label+'</option>'; }).join('')+
+    '</select></div>'+
+    '<label class="checkbox-row" style="margin-top:10px"><input type="checkbox" id="m-aut" '+(p.autorizado?'checked':'')+'> Paciente autorizou contato pelo canal selecionado</label>'+
+    '<div class="field" style="margin-top:10px"><label>Observação administrativa</label><textarea id="m-obs">'+escapeHtml(p.observacaoAdm||'')+'</textarea></div>';
+  var m = openModal({
+    title:'Editar dados administrativos',
+    bodyHtml: bodyHtml,
+    buttons:[
+      {label:'Cancelar', cls:'btn-secondary', action:function(close){close();}},
+      {label:'Salvar alterações', action:function(close){
+        p.telefone = document.getElementById('m-tel').value.trim();
+        p.email = document.getElementById('m-email').value.trim();
+        p.canalPreferido = document.getElementById('m-canal').value;
+        p.autorizado = document.getElementById('m-aut').checked;
+        p.observacaoAdm = document.getElementById('m-obs').value.trim();
+        p.timeline.push({tipo:'outro', data:iso(TODAY), hora:nowHM(), responsavel:staffName('recepcao'), detalhe:'Dados administrativos e/ou canal de contato atualizados.'});
+        saveState(); close(); render();
+        toast('success','i-check-circle','Cadastro de "'+p.nome+'" atualizado com sucesso.');
+      }}
+    ]
+  });
+}
+
+function openAtualizarStatus(p){
+  var options = Object.keys(STATUS_META).map(function(k){ return '<option value="'+k+'" '+(p.status===k?'selected':'')+'>'+STATUS_META[k].label+'</option>'; }).join('');
+  var m = openModal({
+    title:'Atualizar status',
+    bodyHtml:'<div class="field"><label>Novo status</label><select id="m-status">'+options+'</select></div>'+
+      '<div class="field" style="margin-top:10px"><label>Observação administrativa (opcional)</label><textarea id="m-status-obs" placeholder="Ex.: motivo da alteração, sem dados clínicos"></textarea></div>',
+    buttons:[
+      {label:'Cancelar', cls:'btn-secondary', action:function(close){close();}},
+      {label:'Confirmar', action:function(close){
+        var novoStatus = document.getElementById('m-status').value;
+        var obs = document.getElementById('m-status-obs').value.trim();
+        var statusAnterior = p.status;
+        var snapshotTimeline = p.timeline.length;
+        p.status = novoStatus;
+        p.timeline.push({tipo:'status', data:iso(TODAY), hora:nowHM(), responsavel:currentStaffLabel(), detalhe:'Status alterado de "'+STATUS_META[statusAnterior].label+'" para "'+STATUS_META[novoStatus].label+'".'+(obs?' Observação: '+obs:'')});
+        saveState(); close(); render();
+        toast('success','i-check-circle','Status de "'+p.nome+'" atualizado para "'+STATUS_META[novoStatus].label+'".', {undo:function(){
+          p.status = statusAnterior;
+          p.timeline.splice(snapshotTimeline,1);
+          saveState(); render();
+          toast('info','i-info','Alteração de status desfeita.');
+        }});
+      }}
+    ]
+  });
+}
+
+function openTransicao(p){
+  var estagiarios = ['ana','bruno'].filter(function(k){return k!==p.responsavelAtual;});
+  var options = estagiarios.map(function(k){ return '<option value="'+k+'">'+STAFF[k].nome+'</option>'; }).join('');
+  var m = openModal({
+    title:'Registrar transição de estagiário',
+    bodyHtml:'<p style="font-size:13px;color:var(--text-soft)">Responsável atual: <strong>'+(p.responsavelAtual?STAFF[p.responsavelAtual].nome:'Não atribuído')+'</strong></p>'+
+      '<div class="field"><label>Novo responsável</label><select id="m-novo-resp">'+options+'</select></div>'+
+      '<div class="field" style="margin-top:10px"><label>Observação administrativa (opcional)</label><textarea id="m-trans-obs" placeholder="Ex.: fim do período de estágio"></textarea></div>',
+    buttons:[
+      {label:'Cancelar', cls:'btn-secondary', action:function(close){close();}},
+      {label:'Confirmar transição', action:function(close){
+        var novo = document.getElementById('m-novo-resp').value;
+        var obs = document.getElementById('m-trans-obs').value.trim();
+        var anterior = p.responsavelAtual;
+        p.responsavelAnterior = anterior;
+        p.responsavelAtual = novo;
+        p.dataTransicao = iso(TODAY);
+        p.timeline.push({tipo:'transicao', data:iso(TODAY), hora:nowHM(), responsavel:currentStaffLabel(), detalhe:'Transição de estagiário: '+(anterior?STAFF[anterior].nome:'Não atribuído')+' → '+STAFF[novo].nome+'.'+(obs?' Observação: '+obs:'')});
+        saveState(); close(); render();
+        toast('success','i-check-circle','Transição registrada: '+STAFF[novo].nome+' agora é responsável por "'+p.nome+'".');
+      }}
+    ]
+  });
+}
+
+function openAgendamento(p){
+  var defaults = p.sessao || {data:iso(TODAY), horario:'14:00', duracao:'50', modalidade:'Presencial', local:'Sala 1 - CSCF'};
+  var step = 'form';
+  function renderStep(m){
+    var body = m.modalEl.querySelector('.modal-body');
+    var foot = m.modalEl.querySelector('.modal-foot');
+    foot.innerHTML = '';
+    if(step==='form'){
+      body.innerHTML =
+        '<div class="grid grid-2">'+
+        '<div class="field"><label>Data</label><input type="date" id="ag-data" value="'+defaults.data+'"></div>'+
+        '<div class="field"><label>Horário</label><input type="time" id="ag-hora" value="'+defaults.horario+'"></div>'+
+        '</div>'+
+        '<div class="grid grid-2" style="margin-top:10px">'+
+        '<div class="field"><label>Duração (min)</label><input type="number" id="ag-dur" value="'+defaults.duracao+'" min="20" max="120"></div>'+
+        '<div class="field"><label>Modalidade</label><select id="ag-mod"><option '+(defaults.modalidade==='Presencial'?'selected':'')+'>Presencial</option><option '+(defaults.modalidade==='Online'?'selected':'')+'>Online</option></select></div>'+
+        '</div>'+
+        '<div class="field" style="margin-top:10px"><label>Local</label><input type="text" id="ag-local" value="'+escapeHtml(defaults.local)+'"></div>';
+      foot.appendChild(el('button',{class:'btn btn-secondary', onclick:function(){m.close();}},['Cancelar']));
+      foot.appendChild(el('button',{class:'btn', onclick:function(){
+        defaults = {
+          data: document.getElementById('ag-data').value,
+          horario: document.getElementById('ag-hora').value,
+          duracao: document.getElementById('ag-dur').value,
+          modalidade: document.getElementById('ag-mod').value,
+          local: document.getElementById('ag-local').value.trim()
+        };
+        step='confirm'; renderStep(m);
+      }},['Conferir e salvar']));
+    } else {
+      body.innerHTML = '<p style="font-size:13px;color:var(--text-soft)">Confira os dados antes de salvar:</p>'+
+        '<ul class="summary-list">'+
+        '<li><span>Data</span><span>'+fmtDate(defaults.data)+'</span></li>'+
+        '<li><span>Horário</span><span>'+defaults.horario+'</span></li>'+
+        '<li><span>Duração</span><span>'+defaults.duracao+' min</span></li>'+
+        '<li><span>Modalidade</span><span>'+defaults.modalidade+'</span></li>'+
+        '<li><span>Local</span><span>'+escapeHtml(defaults.local)+'</span></li>'+
+        '</ul>';
+      foot.appendChild(el('button',{class:'btn btn-secondary', onclick:function(){ step='form'; renderStep(m); }},['Voltar e editar']));
+      foot.appendChild(el('button',{class:'btn', onclick:function(){
+        p.sessao = defaults;
+        if(p.status==='aguardando') p.status = 'agendado';
+        p.timeline.push({tipo:'agendamento', data:iso(TODAY), hora:nowHM(), responsavel:currentStaffLabel(), detalhe:'Sessão agendada para '+fmtDate(defaults.data)+' às '+defaults.horario+' ('+defaults.modalidade+', '+defaults.local+').'});
+        saveState(); m.close(); render();
+        toast('success','i-check-circle','Agendamento salvo com sucesso: sessão em '+fmtDate(defaults.data)+' às '+defaults.horario+'.');
+      }},['Confirmar agendamento']));
+    }
+  }
+  var m = openModal({title:'Agendar sessão', bodyHtml:'', buttons:[]});
+  renderStep(m);
+}
+
+/* =========================================================================
+   VIEW: LEMBRETES E COMUNICAÇÃO
+   ========================================================================= */
+function viewLembretes(content){
+  content.appendChild(el('div',{class:'page-head'},[
+    el('div',{},[el('h1',{},['Lembretes e comunicação']), el('p',{class:'sub'},['O sistema prepara a mensagem; o envio é feito pela equipe, pelo canal institucional autorizado pelo paciente.'])])
+  ]));
+
+  var banner = el('div',{class:'banner banner-info'});
+  banner.innerHTML = icon('i-info')+'<div><strong>Sem dependência do WhatsApp</strong>Esta tela substitui o antigo botão "Enviar pelo WhatsApp". A equipe copia a mensagem padronizada e realiza o contato pelo telefone, e-mail ou SMS institucional — depois volta aqui e registra que o contato foi feito.</div>';
+  content.appendChild(banner);
+
+  var toggleRow = el('div',{class:'toggle-row'});
+  var tLeft = el('div',{},[
+    el('div',{style:'font-weight:700;font-size:13px;display:flex;gap:6px;align-items:center'},[(function(){var s=document.createElement('span');s.innerHTML=icon('i-lock','icon-sm');return s;})(), 'WhatsApp institucional']),
+    el('div',{class:'muted', style:'font-size:12px'},['Possibilidade futura (fase 2), somente mediante autorização institucional da UFCSPA. Não é utilizado nesta versão do protótipo.'])
+  ]);
+  var label = el('label',{class:'switch'});
+  var cb = el('input',{type:'checkbox', disabled:'disabled'});
+  label.appendChild(cb); label.appendChild(el('span',{class:'slider'}));
+  toggleRow.appendChild(tLeft); toggleRow.appendChild(label);
+  content.appendChild(toggleRow);
+
+  var ps = state.pacientes.filter(function(p){
+    if((session.role==='ana'||session.role==='bruno') && p.responsavelAtual!==session.role) return false;
+    if(p.status==='concluido'||p.status==='abandonado') return false;
+    if(!p.sessao) return diasAteSessaoSemSessao(p) ;
+    return diasAteSessao(p.sessao) <= 7 && diasAteSessao(p.sessao) >= -2;
+  });
+  // pacientes sem sessão mas com canal pendente também aparecem para regularização, se responsabilidade bater
+  var semCanal = state.pacientes.filter(function(p){
+    if((session.role==='ana'||session.role==='bruno') && p.responsavelAtual!==session.role) return false;
+    if(p.status==='concluido'||p.status==='abandonado') return false;
+    return (!p.autorizado || p.canalPreferido==='nenhum') && ps.indexOf(p)===-1;
+  });
+  var full = ps.concat(semCanal);
+
+  if(!full.length){
+    var es = el('div',{class:'card empty-state'}); es.innerHTML = icon('i-bell','icon-lg')+'<p>Nenhum lembrete pendente para os pacientes sob este perfil no momento.</p>';
+    content.appendChild(es);
+    return;
+  }
+
+  full.forEach(function(p){
+    content.appendChild(renderReminderCard(p));
+  });
+}
+function diasAteSessaoSemSessao(p){ return false; }
+
+function renderReminderCard(p){
+  var card = el('div',{class:'reminder-card'});
+  var head = el('div',{class:'reminder-head'});
+  head.appendChild(el('div',{},[
+    el('h3',{},[p.nome]),
+    el('div',{class:'reminder-meta'},[
+      (function(){var s=el('span',{},[]);s.appendChild(statusBadge(p.status));return s;})(),
+      (function(){var s=el('span',{},[]);s.appendChild(canalBadge(p));return s;})()
+    ])
+  ]));
+  var stateBadge;
+  var blocked = !p.autorizado || p.canalPreferido==='nenhum';
+  var jaEnviadoHoje = temContatoRecente(p);
+  if(blocked){ stateBadge = el('span',{class:'badge badge-danger'}); stateBadge.innerHTML = icon('i-alert')+'<span>Sem contato válido</span>'; }
+  else if(jaEnviadoHoje){ stateBadge = el('span',{class:'badge badge-done'}); stateBadge.innerHTML = icon('i-check-circle')+'<span>Enviado</span>'; }
+  else { stateBadge = el('span',{class:'badge badge-wait'}); stateBadge.innerHTML = icon('i-clock')+'<span>Pendente</span>'; }
+  head.appendChild(stateBadge);
+  card.appendChild(head);
+
+  if(p.sessao){
+    card.appendChild(el('div',{class:'reminder-meta'},[
+      el('span',{},[icon('i-calendar','icon-sm')]).__text(' Sessão: '+fmtDate(p.sessao.data)+' às '+p.sessao.horario),
+    ]));
+  } else {
+    card.appendChild(el('p',{class:'muted',style:'font-size:12.5px'},['Sem sessão agendada — regularize o canal de contato antes do agendamento.']));
+  }
+
+  if(blocked){
+    var warn = el('div',{class:'banner banner-warn', style:'margin:10px 0 0'});
+    warn.innerHTML = icon('i-alert')+'<div>Não é possível registrar o contato: falta canal de contato válido e/ou autorização. <a href="#" onclick="event.preventDefault();window.__go(\'#acompanhamento/'+p.id+'\')">Regularizar no cadastro</a>.</div>';
+    card.appendChild(warn);
+    return card;
+  }
+
+  var msg = 'CSCF/UFCSPA — Serviço-Escola de Psicologia.\nOlá, '+p.nome.split(' ')[0]+'. '+
+    (p.sessao ? ('Confirmamos sua sessão em '+fmtDate(p.sessao.data)+' às '+p.sessao.horario+', modalidade '+p.sessao.modalidade.toLowerCase()+', em '+p.sessao.local+'.') : 'Seu cadastro foi recebido pelo serviço.') +
+    '\nPara remarcar ou cancelar, entre em contato com a recepção do serviço.';
+
+  var msgBox = el('div',{class:'msg-box'});
+  var ta = el('textarea',{id:'msg-'+p.id, style:'width:100%;border:none;background:transparent;resize:vertical;min-height:90px;font-family:inherit;font-size:13px'},[msg]);
+  msgBox.appendChild(ta);
+  card.appendChild(msgBox);
+
+  var actions = el('div',{class:'reminder-actions'});
+  var copyBtn = el('button',{class:'btn btn-secondary btn-sm', onclick:function(){
+    var text = ta.value;
+    function fallbackOk(){ toast('success','i-copy','Mensagem copiada para a área de transferência.'); }
+    function fallbackErr(){ toast('error','i-alert','Não foi possível copiar automaticamente. Selecione o texto manualmente.'); }
+    try{
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(fallbackOk).catch(fallbackErr);
+      } else { ta.select(); fallbackErr(); }
+    }catch(e){ fallbackErr(); }
+  }},[]);
+  copyBtn.innerHTML = icon('i-copy','icon-sm')+' Copiar mensagem';
+  actions.appendChild(copyBtn);
+
+  var canalLabel = CANAL_META[p.canalPreferido].label;
+  var markBtn = el('button',{class:'btn btn-sm', onclick:function(){ openRegistrarContato(p, ta.value); }},[]);
+  markBtn.innerHTML = icon('i-check-circle','icon-sm')+' Marcar contato como realizado ('+canalLabel+')';
+  actions.appendChild(markBtn);
+
+  actions.appendChild(el('span',{class:'muted', style:'font-size:11.5px'},['Realize o contato externamente pelo canal indicado e depois registre aqui.']));
+
+  card.appendChild(actions);
+  return card;
+}
+HTMLElement.prototype.__text = function(txt){ this.appendChild(document.createTextNode(txt)); return this; };
+function diffDaysBetween(a,b){ return Math.abs(Math.round((new Date(a)-new Date(b))/86400000)); }
+function temContatoRecente(p){
+  return p.contatos.some(function(c){ return diffDaysBetween(c.data, iso(TODAY)) <= 7; });
+}
+
+function openRegistrarContato(p, mensagem){
+  var m = openModal({
+    title:'Registrar contato realizado',
+    bodyHtml:'<p style="font-size:13px">Confirma que o contato com <strong>'+escapeHtml(p.nome)+'</strong> foi realizado pelo canal <strong>'+CANAL_META[p.canalPreferido].label+'</strong>?</p>'+
+      '<ul class="summary-list"><li><span>Responsável</span><span>'+currentStaffLabel()+'</span></li><li><span>Data/hora</span><span>'+fmtDate(iso(TODAY))+' às '+nowHM()+'</span></li></ul>',
+    buttons:[
+      {label:'Cancelar', cls:'btn-secondary', action:function(close){close();}},
+      {label:'Confirmar registro', action:function(close){
+        p.contatos.push({data:iso(TODAY), hora:nowHM(), responsavel:currentStaffLabel(), canal:p.canalPreferido, status:'enviado', mensagem:mensagem});
+        p.timeline.push({tipo:'contato', data:iso(TODAY), hora:nowHM(), responsavel:currentStaffLabel(), detalhe:'Contato registrado pelo canal '+CANAL_META[p.canalPreferido].label.toLowerCase()+'.'});
+        saveState(); close(); render();
+        toast('success','i-check-circle','Contato com "'+p.nome+'" registrado com sucesso.');
+      }}
+    ]
+  });
+}
+
+/* =========================================================================
+   VIEW: PACIENTE (visão externa / read-only)
+   ========================================================================= */
+function viewPaciente(content){
+  content.appendChild(el('div',{class:'page-head'},[
+    el('div',{},[el('h1',{},['Visão do paciente']), el('p',{class:'sub'},['O paciente não possui conta, login nem acesso à fila interna. Esta tela demonstra o que ele recebe pelo canal autorizado.'])])
+  ]));
+
+  var example = state.pacientes.filter(function(p){return p.sessao;})[0] || state.pacientes[0];
+  var card = el('div',{class:'card'});
+  card.appendChild(el('h2',{style:'font-size:15px'},['Exemplo de mensagem recebida']));
+  card.appendChild(el('p',{class:'muted', style:'font-size:12.5px'},['Canal: '+CANAL_META[example.canalPreferido].label+' — mensagem padronizada, sem informação clínica.']));
+
+  var phone = el('div',{class:'phone-mock'});
+  var screen = el('div',{class:'phone-screen'});
+  var bubble = el('div',{class:'chat-bubble'});
+  bubble.innerHTML = 'CSCF/UFCSPA — Serviço-Escola de Psicologia.<br><br>Olá, '+example.nome.split(' ')[0]+
+    (example.sessao ? ('. Confirmamos sua sessão em <strong>'+fmtDate(example.sessao.data)+'</strong> às <strong>'+example.sessao.horario+'</strong>, '+example.sessao.modalidade.toLowerCase()+' ('+example.sessao.local+').') : '. Seu cadastro foi recebido pelo serviço.')+
+    '<br><br>Para remarcar ou cancelar, entre em contato com a recepção do serviço.';
+  screen.appendChild(bubble);
+  screen.appendChild(el('div',{class:'chat-meta'},['via '+CANAL_META[example.canalPreferido].label]));
+  phone.appendChild(screen);
+  card.appendChild(phone);
+  content.appendChild(card);
+
+  var infoCard = el('div',{class:'card'});
+  infoCard.appendChild(el('h2',{style:'font-size:15px'},['O que o paciente NÃO vê']));
+  var ul = el('ul',{class:'checklist'});
+  [
+    'A posição ou existência de uma fila interna de espera.',
+    'Informações de outros pacientes ou da equipe.',
+    'Observações administrativas ou qualquer conteúdo clínico.',
+    'A identidade do canal de comunicação usado internamente pela equipe além do próprio contato recebido.'
+  ].forEach(function(t){
+    var li = el('li'); li.innerHTML = icon('i-check-circle')+'<span>'+t+'</span>'; ul.appendChild(li);
+  });
+  infoCard.appendChild(ul);
+  content.appendChild(infoCard);
+}
+
+/* =========================================================================
+   VIEW: AJUDA / SOBRE
+   ========================================================================= */
+var ajudaTab = 'mudancas';
+function viewAjuda(content){
+  content.appendChild(el('div',{class:'page-head'},[
+    el('div',{},[el('h1',{},['Ajuda e sobre o protótipo']), el('p',{class:'sub'},['Trabalho de IHC — versão revisada a partir do feedback recebido na avaliação anterior.'])])
+  ]));
+
+  var tabs = el('div',{class:'tabs', role:'tablist'});
+  [['mudancas','O que mudou'],['demo','Roteiro de demonstração'],['perfis','Perfis e permissões'],['sobre','Sobre / dados']].forEach(function(t){
+    var btn = el('button',{class:'tab-btn', role:'tab', 'aria-selected':String(ajudaTab===t[0]), onclick:function(){ajudaTab=t[0]; render();}},[t[1]]);
+    tabs.appendChild(btn);
+  });
+  content.appendChild(tabs);
+
+  if(ajudaTab==='mudancas') return renderAjudaMudancas(content);
+  if(ajudaTab==='demo') return renderAjudaDemo(content);
+  if(ajudaTab==='perfis') return renderAjudaPerfis(content);
+  return renderAjudaSobre(content);
+}
+
+function renderAjudaMudancas(content){
+  var card = el('div',{class:'card'});
+  card.appendChild(el('h2',{style:'font-size:16px'},['Crítica recebida e como foi resolvida']));
+  var quote = el('div',{class:'banner banner-warn'});
+  quote.innerHTML = icon('i-alert')+'<div><strong>Avaliação anterior — potencial de incorporação 7,7 (intermediário)</strong>"Considerar que o WhatsApp não é ferramenta institucional de contato com pacientes, apenas usada mais informalmente."</div>';
+  card.appendChild(quote);
+  card.appendChild(el('p',{style:'font-size:13.5px'},['A versão anterior usava o WhatsApp como canal central do MVP, com preparação e envio de lembretes. Isso foi revisado integralmente — não apenas trocando o rótulo do botão, mas removendo toda dependência operacional do canal.']));
+
+  var table = el('table',{class:'changelog-table'});
+  table.innerHTML = '<thead><tr><th>Aspecto</th><th>Versão anterior</th><th>Versão atual</th></tr></thead><tbody>'+
+    '<tr><td>Canal de comunicação</td><td>WhatsApp como canal central do MVP</td><td>Canal definido por paciente no cadastro (telefone, e-mail ou SMS institucional); o sistema funciona da mesma forma com qualquer um deles</td></tr>'+
+    '<tr><td>Lembrete de sessão</td><td>Envio automático por WhatsApp, botão "Enviar pelo WhatsApp"</td><td>Tela "Lembretes e comunicação": mensagem padronizada pronta, botão "Copiar mensagem" e "Marcar contato como realizado"; o envio é feito manualmente pela equipe pelo canal autorizado</td></tr>'+
+    '<tr><td>Integração técnica</td><td>Implícita com API do WhatsApp</td><td>Nenhuma integração com WhatsApp; nenhuma API fictícia ou real referenciada</td></tr>'+
+    '<tr><td>WhatsApp</td><td>Pré-requisito do fluxo</td><td>Opção futura (fase 2): alternância visível e travada na tela de Lembretes, condicionada à autorização institucional</td></tr>'+
+    '<tr><td>Cadastro</td><td>Nome e contato</td><td>Inclui canal preferido e registro explícito de autorização de contato (consentimento)</td></tr>'+
+    '<tr><td>Bloqueio de segurança</td><td>Não existia</td><td>Sem canal válido/autorizado, o sistema impede marcar o contato como realizado e sinaliza "sem contato válido" no dashboard e na fila</td></tr>'+
+    '</tbody>';
+  card.appendChild(table);
+  content.appendChild(card);
+
+  var checkCard = el('div',{class:'card'});
+  checkCard.appendChild(el('h2',{style:'font-size:16px'},['Critério final de qualidade (autoavaliação)']));
+  var ul = el('ul',{class:'checklist'});
+  [
+    'A crítica sobre o WhatsApp foi resolvida: nenhuma tela ou fluxo depende dele para operar.',
+    'O sistema funciona sem ferramentas não institucionais: telefone, e-mail e SMS cobrem o MVP.',
+    'Os perfis (Recepção, Estagiário, Preceptora, Paciente) têm permissões coerentes e demonstráveis pela alternância de perfil.',
+    'A fila permanece exclusivamente interna — o paciente só vê a tela "Minhas mensagens".',
+    'Cadastro, agendamento (com conferência antes de salvar) e acompanhamento funcionam de ponta a ponta.',
+    'O registro de contato é rastreável na linha do tempo, com responsável, data e hora.',
+    'A interface é responsiva (mobile-first; tabelas viram cartões em telas estreitas).',
+    'Validação inline, confirmações após salvar e indicadores de texto+ícone (nunca só cor) estão presentes.',
+    'As decisões visuais seguem a paleta, tipografia e ícones da Etapa 4 revisada.'
+  ].forEach(function(t){ var li=el('li'); li.innerHTML=icon('i-check-circle')+'<span>'+t+'</span>'; ul.appendChild(li); });
+  checkCard.appendChild(ul);
+  content.appendChild(checkCard);
+}
+
+function renderAjudaDemo(content){
+  var card = el('div',{class:'card'});
+  card.appendChild(el('h2',{style:'font-size:16px'},['Roteiro sugerido para a apresentação']));
+  card.appendChild(el('p',{style:'font-size:13.5px'},['Três pontos centrais a destacar, seguidos de um fluxo prático completo.']));
+
+  function block(title, items){
+    var b = el('div',{style:'margin-bottom:16px'});
+    b.appendChild(el('h3',{style:'font-size:14px;color:var(--primary-700)'},[title]));
+    var ol = el('ol',{style:'padding-left:20px;font-size:13.5px'});
+    items.forEach(function(t){ ol.appendChild(el('li',{style:'margin-bottom:6px'},[t])); });
+    b.appendChild(ol);
+    return b;
+  }
+  card.appendChild(block('1. Mostrar que o fluxo funciona sem WhatsApp', [
+    'Abra "Lembretes e comunicação" (perfil Recepção) e mostre o botão WhatsApp travado (cadeado, desligado) com a observação "fase 2".',
+    'Mostre que a mensagem padronizada já aparece pronta, editável, sem informação clínica.',
+    'Explique: "Copiar mensagem" + contato externo pelo canal autorizado + "Marcar como realizado".'
+  ]));
+  card.appendChild(block('2. Demonstrar rastreabilidade', [
+    'Abra o paciente "Rafael Augusto Lima" → aba "Linha do tempo".',
+    'Mostre cada evento com data, hora e responsável: cadastro, status, contato e agendamento.',
+    'Alterne o perfil para "Ana Paula Fonseca" e registre uma transição de estagiário para evidenciar o registro de responsável anterior/novo.'
+  ]));
+  card.appendChild(block('3. Fluxo prático completo (cadastrar → agendar → mensagem → contato → dashboard)', [
+    'Perfil Recepção → "Cadastro" → preencha nome, telefone, canal "Telefone institucional", marque a autorização → "Salvar cadastro".',
+    'Na tela de acompanhamento do novo paciente, clique em "Agendar sessão", preencha os dados, confira no painel de conferência e "Confirme".',
+    'Clique em "Preparar lembrete" (ou acesse "Lembretes"), copie a mensagem e clique em "Marcar contato como realizado".',
+    'Alterne o perfil para "Preceptora" e abra o "Dashboard": o paciente deixa de aparecer em "Contatos pendentes" e os indicadores são recalculados.'
+  ]));
+  card.appendChild(el('button',{class:'btn', onclick:function(){ session.role='recepcao'; go('#cadastro'); }},[icon('i-arrow-right','icon-sm')+' Iniciar o fluxo agora (perfil Recepção)']).__html());
+  content.appendChild(card);
+
+  var resetCard = el('div',{class:'card'});
+  resetCard.appendChild(el('h2',{style:'font-size:15px'},['Reiniciar dados de demonstração']));
+  resetCard.appendChild(el('p',{style:'font-size:13px;color:var(--text-soft)'},['Se os dados ficarem muito alterados durante os testes, restaure o conjunto fictício inicial.']));
+  resetCard.appendChild(el('button',{class:'btn btn-secondary', onclick:function(){
+    openModal({
+      title:'Restaurar dados de demonstração?',
+      bodyHtml:'<p style="font-size:13.5px">Essa ação substitui todos os cadastros, agendamentos e históricos pelo conjunto fictício inicial. Não é possível desfazer.</p>',
+      buttons:[
+        {label:'Cancelar', cls:'btn-secondary', action:function(close){close();}},
+        {label:'Restaurar', cls:'btn-accent', action:function(close){ close(); resetDemo(); }}
+      ]
+    });
+  }},['Restaurar dados iniciais']));
+  content.appendChild(resetCard);
+}
+
+function renderAjudaPerfis(content){
+  var card = el('div',{class:'card'});
+  card.appendChild(el('h2',{style:'font-size:16px'},['Perfis de acesso simulados']));
+  var defs = [
+    ['Recepção / Triagem (Paula Nunes)', 'Cadastra pacientes, edita informações administrativas, consulta e atualiza a fila completa, prepara e registra contatos.'],
+    ['Estagiário de Psicologia (Ana Paula Fonseca / Bruno Esteves)', 'Visualiza apenas seus próprios pacientes, atualiza status, registra transições, agenda sessões e prepara lembretes para seus casos.'],
+    ['Preceptora (Profa. Juliana Martins)', 'Visualiza toda a fila pelo Dashboard, indicadores, casos prioritários, transições e contatos pendentes; pode atualizar status e registrar transições.'],
+    ['Paciente', 'Não acessa a fila interna nem precisa de conta. Recebe orientações e lembretes pelo canal autorizado no cadastro (tela "Minhas mensagens" simula essa experiência).']
+  ];
+  defs.forEach(function(p){
+    var b = el('div',{style:'margin-bottom:14px'});
+    b.appendChild(el('h3',{style:'font-size:14px'},[p[0]]));
+    b.appendChild(el('p',{style:'font-size:13px;color:var(--text-soft);margin:0'},[p[1]]));
+    card.appendChild(b);
+  });
+  card.appendChild(el('p',{style:'font-size:12.5px;color:var(--text-soft)'},['Use o seletor "Perfil atual" no topo da tela para alternar entre eles a qualquer momento — a navegação e as ações disponíveis mudam de acordo com o perfil selecionado.']));
+  content.appendChild(card);
+}
+
+function renderAjudaSobre(content){
+  var card = el('div',{class:'card'});
+  card.appendChild(el('h2',{style:'font-size:16px'},['Sobre este protótipo']));
+  card.appendChild(el('p',{style:'font-size:13.5px'},['Webapp do Serviço-Escola de Psicologia do CSCF da UFCSPA — protótipo interativo desenvolvido para o Trabalho de Interação Humano-Computador (IHC), a partir das Etapas 1 a 4 (revisada) e do relatório de avaliação do protótipo anterior em Figma.']));
+  card.appendChild(el('p',{style:'font-size:13.5px'},['Todos os pacientes, nomes, contatos, datas e históricos exibidos são fictícios, criados apenas para fins de demonstração. Nenhum dado real de paciente foi utilizado.']));
+  card.appendChild(el('p',{style:'font-size:13.5px'},['Dados são armazenados localmente no navegador (localStorage) para que as alterações persistam durante a demonstração; nada é enviado a servidores externos.']));
+  var ul = el('ul',{style:'font-size:13px;color:var(--text-soft);padding-left:18px'});
+  [
+    'Paleta de cores, tipografia (Inter) e princípios de Gestalt seguem a Etapa 4 (versão revisada).',
+    'Ícones lineares originais, sempre acompanhados de rótulo em texto.',
+    'Camada de acessibilidade: foco visível, navegação por teclado, mensagens de erro com orientação de correção, status nunca indicado apenas por cor.'
+  ].forEach(function(t){ ul.appendChild(el('li',{},[t])); });
+  card.appendChild(ul);
+  content.appendChild(card);
+}
+
+/* =========================================================================
+   INICIALIZAÇÃO
+   ========================================================================= */
+window.__go = go; // usado por links inline gerados via innerHTML
+loadState();
+session.role = 'recepcao';
+session.route = defaultRouteForRole();
+render();
+
+})();
+</script>
+</body>
+</html>
